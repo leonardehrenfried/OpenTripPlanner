@@ -8,6 +8,7 @@ import org.opentripplanner.core.model.basic.Cost;
 import org.opentripplanner.street.api.request.StreetSearchRequest;
 import org.opentripplanner.street.model.edge.Edge;
 import org.opentripplanner.street.model.vertex.Vertex;
+import org.opentripplanner.street.path.EmptyStreetPath;
 import org.opentripplanner.street.service.streetdetails.StreetDetailsService;
 
 /// A path within the street network, the result of a street search.
@@ -15,6 +16,10 @@ import org.opentripplanner.street.service.streetdetails.StreetDetailsService;
 /// The states of the search are deliberately not exposed. To get the details of the path, split
 /// it into [StreetLeg]s using [#computeLegs(double, StreetDetailsService)].
 public interface StreetPath {
+  /// A path which is not the result of a street search, used when there is no street path, like
+  /// for a stop found by a straight-line search. It has no edges, no vertices and no cost.
+  StreetPath EMPTY = EmptyStreetPath.INSTANCE;
+
   /// The generalized cost (weight) of traversing the path.
   Cost generalizedCost();
 
