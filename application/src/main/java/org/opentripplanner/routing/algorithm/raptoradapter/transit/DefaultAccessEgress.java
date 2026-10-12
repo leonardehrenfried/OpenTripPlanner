@@ -5,13 +5,15 @@ import org.opentripplanner.framework.model.TimeAndCost;
 import org.opentripplanner.raptor.spi.RaptorConstants;
 import org.opentripplanner.routing.cost.CostLimit;
 import org.opentripplanner.street.api.path.StreetPath;
-import org.opentripplanner.street.api.path.VertexArrival;
+import org.opentripplanner.street.path.DefaultStreetPath;
+import org.opentripplanner.street.path.DefaultStreetPath;
+import org.opentripplanner.street.search.state.State;
 
 /**
  * Default implementation of the RaptorAccessEgress interface.
  * <p>
  * Implementation note: The street path is lazy. Duration, cost and the modes used are read from
- * the {@link VertexArrival} without building the path. For egress searches
+ * the final state of the street search without building the path. For egress searches
  * ({@code request.arriveBy() == true}) building the path means reversing the whole state chain,
  * which is deferred until the path is used, like when mapping a winning itinerary.
  */
@@ -25,17 +27,7 @@ public class DefaultAccessEgress implements RoutingAccessEgress {
   /** Keep this to be able to map back to itinerary */
   private final TimeAndCost penalty;
 
-  private final VertexArrival arrival;
-
-  public DefaultAccessEgress(int stop, VertexArrival arrival) {
-    this(
-      stop,
-      (int) arrival.duration().toSeconds(),
-      CostLimit.toRaptorCost(arrival.generalizedCost().toCentiSeconds() / 100.0),
-      TimeAndCost.ZERO,
-      arrival
-    );
-  }
+  private final StreetPath path;
 
   /**
    * Create an access/egress with the given duration and cost instead of the ones of the street
@@ -46,14 +38,31 @@ public class DefaultAccessEgress implements RoutingAccessEgress {
     int durationInSeconds,
     int generalizedCost,
     TimeAndCost penalty,
-    VertexArrival arrival
+    StreetPath path
   ) {
     this.stop = stop;
     this.durationInSeconds = durationInSeconds;
     this.generalizedCost = generalizedCost;
     this.timePenalty = penalty.isZero() ? RaptorConstants.TIME_NOT_SET : penalty.timeInSeconds();
     this.penalty = penalty;
-    this.arrival = Objects.requireNonNull(arrival);
+    this.path = Objects.requireNonNull(path);
+  }
+
+  public DefaultAccessEgress(int stop, StreetPath path) {
+    this(
+      stop,
+      (int) path.duration().toSeconds(),
+      CostLimit.toRaptorCost(path.generalizedCost().toCentiSeconds() / 100.0),
+      TimeAndCost.ZERO,
+      path
+    );
+  }
+
+  /**
+   * Create an access/egress from the final state of a street search.
+   */
+  public DefaultAccessEgress(int stop, State finalState) {
+    this(stop, new DefaultStreetPath(finalState));
   }
 
   /**
@@ -61,7 +70,7 @@ public class DefaultAccessEgress implements RoutingAccessEgress {
    * cost are derived from the street search again, so any penalty of {@code other} is dropped.
    */
   protected DefaultAccessEgress(DefaultAccessEgress other) {
-    this(other.stop, other.arrival);
+    this(other.stop, other.path);
   }
 
   protected DefaultAccessEgress(DefaultAccessEgress other, TimeAndCost penalty) {
@@ -73,7 +82,7 @@ public class DefaultAccessEgress implements RoutingAccessEgress {
       other.durationInSeconds(),
       other.c1() + penalty.cost().toCentiSeconds(),
       penalty,
-      other.arrival
+      other.path
     );
     if (other.penalty() != TimeAndCost.ZERO) {
       throw new IllegalStateException("Can not add penalty twice...");
@@ -106,28 +115,27 @@ public class DefaultAccessEgress implements RoutingAccessEgress {
   }
 
   /**
-   * The street path of this access/egress in chronological order. The path is built on every
-   * call, so only call this for paths which are actually used, like when mapping an itinerary.
+   * The street path of this access/egress in chronological order.
    */
   public StreetPath streetPath() {
-    return arrival.toPath();
+    return path;
   }
 
   @Override
   public boolean isRentingVehicleFromStation() {
-    return arrival.isRentingVehicleFromStation();
+    return path.arrivesWithRentedVehicleFromStation();
   }
 
   /**
    * Return true if any part of the access/egress is traversed by car.
    */
   public boolean containsModeCar() {
-    return arrival.containsModeCar();
+    return path.containsModeCar();
   }
 
   @Override
   public boolean isWalkOnly() {
-    return arrival.containsOnlyWalkMode();
+    return path.containsOnlyWalkMode();
   }
 
   @Override
