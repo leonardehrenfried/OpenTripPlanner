@@ -53,10 +53,12 @@ import org.opentripplanner.routing.api.request.RouteRequest;
 import org.opentripplanner.service.shape.ShapeTestFactory;
 import org.opentripplanner.standalone.api.TestServerContext;
 import org.opentripplanner.street.graph.Graph;
-import org.opentripplanner.street.path.DefaultVertexArrival;
+import org.opentripplanner.street.path.DefaultStreetPath;
 import org.opentripplanner.street.search.state.State;
 import org.opentripplanner.street.search.state.TestStateBuilder;
 import org.opentripplanner.street.service.streetdetails.internal.DefaultStreetDetailsRepository;
+import org.opentripplanner.street.service.streetdetails.internal.DefaultStreetDetailsRepository;
+import org.opentripplanner.street.service.streetdetails.internal.DefaultStreetDetailsService;
 import org.opentripplanner.street.service.streetdetails.internal.DefaultStreetDetailsService;
 import org.opentripplanner.transit.dataimport.TimetableDataImport;
 import org.opentripplanner.transit.model._data.TransitRepositoryForTest;
@@ -201,7 +203,7 @@ public class RaptorPathToItineraryMapperTest {
   void createItineraryWithOnBoardFlexAccess() {
     RaptorPathToItineraryMapper<TestTripSchedule> mapper = getRaptorPathToItineraryMapper(
       FixedRegularTransfers.of()
-        .add(S1, S2, new NearbyStop(S2.getId(), 0, List.of(), null))
+        .add(S1, S2, new NearbyStop(S2.getId(), 0))
         .snapshot()
         .forRequest(RouteRequest.defaultValue())
     );
@@ -219,7 +221,7 @@ public class RaptorPathToItineraryMapperTest {
       0,
       1,
       flexTrip,
-      state,
+      new DefaultStreetPath(state),
       true,
       RoutingBookingInfo.NOT_SET
     );

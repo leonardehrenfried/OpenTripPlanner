@@ -2,7 +2,12 @@ package org.opentripplanner.street.api.path;
 
 import java.time.Duration;
 import java.util.List;
+import java.util.Optional;
+import org.locationtech.jts.geom.LineString;
 import org.opentripplanner.core.model.basic.Cost;
+import org.opentripplanner.street.api.request.StreetSearchRequest;
+import org.opentripplanner.street.model.edge.Edge;
+import org.opentripplanner.street.model.vertex.Vertex;
 import org.opentripplanner.street.service.streetdetails.StreetDetailsService;
 
 /// A path within the street network, the result of a street search.
@@ -37,4 +42,52 @@ public interface StreetPath {
     double ellipsoidToGeoidDifference,
     StreetDetailsService streetDetailsService
   );
+
+  /// The distance traversed along the path in meters.
+  double traversalDistance();
+
+  /// Traverse the edges of this path again, starting at the same vertex, using the given request.
+  /// This is used for paths computed ahead of time, for example during graph build, to get the
+  /// times and costs for the preferences of a specific search.
+  ///
+  /// @return Empty if the edges can't be traversed using the given request
+  Optional<StreetPath> reTraverse(StreetSearchRequest request);
+
+  /// Continue the street search which produced this path by traversing the given edge. For paths
+  /// from arriveBy searches the edge is traversed backward in time, so it is added in front of
+  /// the path.
+  ///
+  /// @return Empty if the edge can't be traversed
+  Optional<StreetPath> continueSearch(Edge edge);
+
+  /// Continue the street search which produced this path along the edges of the given path. For
+  /// paths from arriveBy searches the edges are traversed backward in time, so the given path is
+  /// added in front of this path.
+  ///
+  /// @return Empty if the edges can't be traversed
+  Optional<StreetPath> continueSearch(StreetPath path);
+
+  /// A copy of this path without the states of the search, keeping only what can be computed from
+  /// the edges. Use this for paths which are kept for a long time, like transfers, so that the
+  /// search states can be garbage collected. Use [#reTraverse(StreetSearchRequest)] to get a
+  /// complete path again.
+  StreetPath withoutStates();
+
+  /// The vertex where the path starts, in chronological order.
+  Vertex fromVertex();
+
+  /// The vertex where the path ends, in chronological order.
+  Vertex toVertex();
+
+  /// True if the path has no edges, so it starts and ends at the same vertex.
+  boolean isEmpty();
+
+  /// The geometry of the path.
+  LineString geometry();
+
+  /// True if all edges are traversed on foot.
+  boolean containsOnlyWalkMode();
+
+  /// True if any part of the path is traversed by car.
+  boolean containsModeCar();
 }
