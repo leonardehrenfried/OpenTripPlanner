@@ -10,7 +10,6 @@ import org.opentripplanner.street.search.state.TestStateBuilder;
 
 /**
  * Builder for creating StreetPath objects for carpooling tests using real State chains.
- * This replaces MockGraphPathFactory with OTP's preferred TestStateBuilder pattern.
  */
 public class CarpoolStreetPathBuilder {
 
