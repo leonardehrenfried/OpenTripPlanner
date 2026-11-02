@@ -229,7 +229,7 @@ public class CarpoolTreeStreetRouter implements CarpoolRouter {
     @Override
     public StreetPath path() {
       if (path == null) {
-        path = new DefaultStreetPath(arrival);
+        path = DefaultStreetPath.of(arrival);
       }
       return path;
     }
