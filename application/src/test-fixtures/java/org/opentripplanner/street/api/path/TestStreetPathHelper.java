@@ -27,6 +27,6 @@ public class TestStreetPathHelper {
    */
   @Deprecated
   public static List<State> states(State finalState) {
-    return states(new DefaultStreetPath(finalState));
+    return states(DefaultStreetPath.of(finalState));
   }
 }
