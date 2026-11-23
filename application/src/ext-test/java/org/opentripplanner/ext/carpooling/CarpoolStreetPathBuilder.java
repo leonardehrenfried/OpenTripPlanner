@@ -5,8 +5,7 @@ import java.util.List;
 import java.util.stream.IntStream;
 import org.opentripplanner.ext.carpooling.routing.RoutedSegment;
 import org.opentripplanner.street.api.path.StreetPath;
-import org.opentripplanner.street.path.DefaultStreetPath;
-import org.opentripplanner.street.path.DefaultStreetPath;
+import org.opentripplanner.street.api.path.TestStreetPathHelper;
 import org.opentripplanner.street.search.state.TestStateBuilder;
 
 /**
@@ -40,7 +39,7 @@ public class CarpoolStreetPathBuilder {
 
     builder.streetEdge("segment-0", distanceMeters);
 
-    return DefaultStreetPath.of(builder.build());
+    return TestStreetPathHelper.path(builder.build());
   }
 
   /** A driver route segment of the given duration, wrapping {@link #createStreetPath(Duration)}. */
