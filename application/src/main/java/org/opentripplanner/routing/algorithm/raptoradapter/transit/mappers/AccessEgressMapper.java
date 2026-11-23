@@ -44,6 +44,6 @@ public class AccessEgressMapper {
       return null;
     }
 
-    return new DefaultAccessEgress(stop.getIndex(), nearbyStop.path());
+    return new DefaultAccessEgress(stop.getIndex(), nearbyStop.result());
   }
 }
