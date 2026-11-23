@@ -17,7 +17,6 @@ import org.opentripplanner.street.api.path.ElevationChange;
 import org.opentripplanner.street.api.path.StreetLeg;
 import org.opentripplanner.street.api.path.StreetPath;
 import org.opentripplanner.street.api.request.StreetSearchRequest;
-import org.opentripplanner.street.model.edge.Edge;
 import org.opentripplanner.street.model.vertex.Vertex;
 import org.opentripplanner.street.service.streetdetails.StreetDetailsService;
 import org.opentripplanner.utils.tostring.ToStringBuilder;
@@ -165,11 +164,6 @@ public final class FlexStreetPath implements StreetPath, Serializable {
 
   @Override
   public Optional<StreetPath> reTraverse(StreetSearchRequest request) {
-    throw new UnsupportedOperationException(NOT_SUPPORTED_MESSAGE);
-  }
-
-  @Override
-  public Optional<StreetPath> continueSearch(Edge edge) {
     throw new UnsupportedOperationException(NOT_SUPPORTED_MESSAGE);
   }
 
