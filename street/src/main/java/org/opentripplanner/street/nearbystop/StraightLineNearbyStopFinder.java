@@ -1,4 +1,4 @@
-package org.opentripplanner.place.nearbystopfinder;
+package org.opentripplanner.street.nearbystop;
 
 import java.time.Duration;
 import java.util.ArrayList;
@@ -7,23 +7,48 @@ import java.util.List;
 import java.util.function.Function;
 import org.locationtech.jts.geom.Coordinate;
 import org.locationtech.jts.geom.Envelope;
-import org.opentripplanner.place.NearbyStopFinder;
-import org.opentripplanner.place.api.NearbyStop;
-import org.opentripplanner.routing.api.request.RouteRequest;
-import org.opentripplanner.routing.api.request.preference.WalkPreferences;
+import org.opentripplanner.core.model.id.FeedScopedId;
+import org.opentripplanner.street.api.nearbystop.NearbyStop;
+import org.opentripplanner.street.api.nearbystop.NearbyStopFinder;
+import org.opentripplanner.street.api.request.StreetSearchRequest;
 import org.opentripplanner.street.geometry.SphericalDistanceLibrary;
+import org.opentripplanner.street.geometry.WgsCoordinate;
 import org.opentripplanner.street.model.StreetMode;
 import org.opentripplanner.street.model.vertex.Vertex;
-import org.opentripplanner.transit.model.site.RegularStop;
 
 public class StraightLineNearbyStopFinder implements NearbyStopFinder {
 
-  private final Function<Envelope, Collection<RegularStop>> queryNearbyStops;
+  /**
+   * The default walk speed of the routing request preferences, used to turn the duration limit
+   * into a distance.
+   */
+  private static final double DEFAULT_WALK_SPEED = 1.35;
 
-  public StraightLineNearbyStopFinder(
-    Function<Envelope, Collection<RegularStop>> queryNearbyStops
+  private final Function<Envelope, Collection<StopPosition>> queryNearbyStops;
+
+  private StraightLineNearbyStopFinder(
+    Function<Envelope, Collection<StopPosition>> queryNearbyStops
   ) {
     this.queryNearbyStops = queryNearbyStops;
+  }
+
+  /**
+   * @param queryNearbyStops returns the stops within an envelope
+   * @param stopId           the id of a stop
+   * @param coordinate       the coordinate of a stop
+   */
+  public static <T> StraightLineNearbyStopFinder of(
+    Function<Envelope, ? extends Collection<? extends T>> queryNearbyStops,
+    Function<T, FeedScopedId> stopId,
+    Function<T, WgsCoordinate> coordinate
+  ) {
+    return new StraightLineNearbyStopFinder(envelope ->
+      queryNearbyStops
+        .apply(envelope)
+        .stream()
+        .map(stop -> new StopPosition(stopId.apply(stop), coordinate.apply(stop)))
+        .toList()
+    );
   }
 
   /**
@@ -38,12 +63,12 @@ public class StraightLineNearbyStopFinder implements NearbyStopFinder {
       SphericalDistanceLibrary.metersToLonDegrees(radiusMeters, coordinate.y),
       SphericalDistanceLibrary.metersToDegrees(radiusMeters)
     );
-    for (RegularStop it : queryNearbyStops.apply(envelope)) {
+    for (StopPosition it : queryNearbyStops.apply(envelope)) {
       double distance = Math.round(
-        SphericalDistanceLibrary.distance(coordinate, it.getCoordinate().asJtsCoordinate())
+        SphericalDistanceLibrary.distance(coordinate, it.coordinate().asJtsCoordinate())
       );
       if (distance < radiusMeters) {
-        NearbyStop sd = new NearbyStop(it.getId(), distance, null, null);
+        NearbyStop sd = new NearbyStop(it.stopId(), distance, null, null);
         stopsFound.add(sd);
       }
     }
@@ -59,7 +84,7 @@ public class StraightLineNearbyStopFinder implements NearbyStopFinder {
   @Override
   public List<NearbyStop> findNearbyStops(
     Vertex vertex,
-    RouteRequest routingRequest,
+    StreetSearchRequest request,
     StreetMode streetMode,
     boolean reverseDirection,
     Duration durationLimit,
@@ -74,7 +99,7 @@ public class StraightLineNearbyStopFinder implements NearbyStopFinder {
     int maxStopCount
   ) {
     // TODO why we use default speed here?
-    double limitMeters = durationLimit.toSeconds() * WalkPreferences.DEFAULT.speed();
+    double limitMeters = durationLimit.toSeconds() * DEFAULT_WALK_SPEED;
     Coordinate c0 = vertex.getCoordinate();
     List<NearbyStop> stopsFound = findNearbyStops(c0, limitMeters);
 
@@ -84,4 +109,6 @@ public class StraightLineNearbyStopFinder implements NearbyStopFinder {
 
     return stopsFound;
   }
+
+  private record StopPosition(FeedScopedId stopId, WgsCoordinate coordinate) {}
 }

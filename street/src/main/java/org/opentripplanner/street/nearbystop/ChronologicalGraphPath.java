@@ -1,4 +1,4 @@
-package org.opentripplanner.place.nearbystopfinder;
+package org.opentripplanner.street.nearbystop;
 
 import java.util.ArrayList;
 import java.util.Collections;

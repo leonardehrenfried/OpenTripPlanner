@@ -1,4 +1,4 @@
-package org.opentripplanner.place.nearbystopfinder;
+package org.opentripplanner.street.nearbystop;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -8,7 +8,7 @@ import java.time.Instant;
 import org.junit.jupiter.api.Test;
 import org.opentripplanner.street.api.request.StreetSearchRequest;
 import org.opentripplanner.street.model.StreetMode;
-import org.opentripplanner.street.model.StreetModelForTest;
+import org.opentripplanner.street.model.StreetModelFactory;
 import org.opentripplanner.street.model.edge.StreetEdge;
 import org.opentripplanner.street.model.vertex.StreetVertex;
 import org.opentripplanner.street.search.state.State;
@@ -56,7 +56,7 @@ class ChronologicalGraphPathTest {
 
   @Test
   void zeroEdgesForInitialState() {
-    var v1 = StreetModelForTest.intersectionVertex(
+    var v1 = StreetModelFactory.intersectionVertex(
       "ChronologicalGraphPathTest_solo",
       59.910,
       10.750
@@ -109,13 +109,13 @@ class ChronologicalGraphPathTest {
   }
 
   private static ThreeEdgeGraph createThreeEdgeGraph() {
-    var v1 = StreetModelForTest.intersectionVertex("ChronologicalGraphPathTest_1", 59.910, 10.750);
-    var v2 = StreetModelForTest.intersectionVertex("ChronologicalGraphPathTest_2", 59.911, 10.751);
-    var v3 = StreetModelForTest.intersectionVertex("ChronologicalGraphPathTest_3", 59.912, 10.752);
-    var v4 = StreetModelForTest.intersectionVertex("ChronologicalGraphPathTest_4", 59.913, 10.753);
-    var e1 = StreetModelForTest.streetEdge(v1, v2);
-    var e2 = StreetModelForTest.streetEdge(v2, v3);
-    var e3 = StreetModelForTest.streetEdge(v3, v4);
+    var v1 = StreetModelFactory.intersectionVertex("ChronologicalGraphPathTest_1", 59.910, 10.750);
+    var v2 = StreetModelFactory.intersectionVertex("ChronologicalGraphPathTest_2", 59.911, 10.751);
+    var v3 = StreetModelFactory.intersectionVertex("ChronologicalGraphPathTest_3", 59.912, 10.752);
+    var v4 = StreetModelFactory.intersectionVertex("ChronologicalGraphPathTest_4", 59.913, 10.753);
+    var e1 = StreetModelFactory.streetEdge(v1, v2);
+    var e2 = StreetModelFactory.streetEdge(v2, v3);
+    var e3 = StreetModelFactory.streetEdge(v3, v4);
     return new ThreeEdgeGraph(v1, v2, v3, v4, e1, e2, e3);
   }
 

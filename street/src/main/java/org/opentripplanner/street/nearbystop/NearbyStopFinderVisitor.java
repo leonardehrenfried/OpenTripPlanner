@@ -1,4 +1,4 @@
-package org.opentripplanner.place.nearbystopfinder;
+package org.opentripplanner.street.nearbystop;
 
 import static java.util.Objects.requireNonNull;
 
@@ -11,8 +11,7 @@ import java.util.Set;
 import java.util.function.Predicate;
 import org.opentripplanner.astar.spi.TraverseVisitor;
 import org.opentripplanner.core.model.id.FeedScopedId;
-import org.opentripplanner.framework.application.OTPFeature;
-import org.opentripplanner.place.api.NearbyStop;
+import org.opentripplanner.street.api.nearbystop.NearbyStop;
 import org.opentripplanner.street.model.edge.Edge;
 import org.opentripplanner.street.model.edge.StreetEdge;
 import org.opentripplanner.street.model.vertex.StreetVertex;
@@ -38,6 +37,7 @@ class NearbyStopFinderVisitor implements TraverseVisitor<State, Edge> {
   private final Set<Vertex> originVertices;
   private final Set<FeedScopedId> ignoreStops;
   private final boolean reverseDirection;
+  private final boolean includeAreaStops;
 
   private final List<NearbyStop> transitStopsFound = new ArrayList<>();
   private final MinMap<FeedScopedId, State> statesForAreaStopIds = new MinMap<>(
@@ -47,11 +47,13 @@ class NearbyStopFinderVisitor implements TraverseVisitor<State, Edge> {
   NearbyStopFinderVisitor(
     Set<Vertex> originVertices,
     Set<FeedScopedId> ignoreStops,
-    boolean reverseDirection
+    boolean reverseDirection,
+    boolean includeAreaStops
   ) {
     this.originVertices = requireNonNull(originVertices);
     this.ignoreStops = requireNonNull(ignoreStops);
     this.reverseDirection = reverseDirection;
+    this.includeAreaStops = includeAreaStops;
   }
 
   @Override
@@ -68,7 +70,7 @@ class NearbyStopFinderVisitor implements TraverseVisitor<State, Edge> {
         transitStopsFound.add(NearbyStop.nearbyStopForState(state, stopId));
       }
     } else if (
-      OTPFeature.FlexRouting.isOn() &&
+      includeAreaStops &&
       vertex instanceof StreetVertex streetVertex &&
       !streetVertex.areaStops().isEmpty()
     ) {

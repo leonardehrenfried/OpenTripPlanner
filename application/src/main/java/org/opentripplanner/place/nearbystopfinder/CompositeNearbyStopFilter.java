@@ -6,7 +6,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import org.opentripplanner.core.model.id.FeedScopedId;
-import org.opentripplanner.place.api.NearbyStop;
+import org.opentripplanner.street.api.nearbystop.NearbyStop;
 
 /**
  * Combines multiple {@link NearbyStopFilter}s into a single filter.

@@ -5,13 +5,12 @@ import org.jspecify.annotations.Nullable;
 import org.opentripplanner.core.model.id.FeedScopedId;
 import org.opentripplanner.ext.flex.FlexIndex;
 import org.opentripplanner.framework.application.OTPFeature;
-import org.opentripplanner.place.NearbyStopFinder;
-import org.opentripplanner.place.api.NearbyStop;
+import org.opentripplanner.place.nearbystopfinder.NearbyStopFinderFactory;
 import org.opentripplanner.place.nearbystopfinder.PatternConsideringNearbyStopFinder;
 import org.opentripplanner.place.nearbystopfinder.PatternsByStopLookup;
-import org.opentripplanner.place.nearbystopfinder.StraightLineNearbyStopFinder;
-import org.opentripplanner.place.nearbystopfinder.StreetNearbyStopFinder;
 import org.opentripplanner.routing.api.request.RouteRequest;
+import org.opentripplanner.street.api.nearbystop.NearbyStop;
+import org.opentripplanner.street.api.nearbystop.NearbyStopFinder;
 import org.opentripplanner.street.graph.Graph;
 import org.opentripplanner.transit.service.TransitRepository;
 import org.opentripplanner.transit.transfer.regular.spi.AllowedModesLookup;
@@ -73,11 +72,11 @@ public class StreetTransferPathProvider implements TransferPathProvider<NearbySt
     TransitRepository transitRepository
   ) {
     if (!graph.hasStreets) {
-      return new StraightLineNearbyStopFinder(
+      return NearbyStopFinderFactory.straightLine(
         transitRepository.getSiteRepository()::findRegularStops
       );
     }
-    return StreetNearbyStopFinder.of(null).build();
+    return NearbyStopFinderFactory.street(null).build();
   }
 
   /**

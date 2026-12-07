@@ -1,4 +1,4 @@
-package org.opentripplanner.place.nearbystopfinder;
+package org.opentripplanner.street.nearbystop;
 
 import static java.util.Objects.requireNonNull;
 
@@ -15,14 +15,9 @@ import org.opentripplanner.astar.spi.TraverseVisitor;
 import org.opentripplanner.astar.strategy.DurationSkipEdgeStrategy;
 import org.opentripplanner.astar.strategy.MaxCountTerminationStrategy;
 import org.opentripplanner.core.model.id.FeedScopedId;
-import org.opentripplanner.framework.application.OTPFeature;
-import org.opentripplanner.framework.application.OTPRequestTimeoutException;
-import org.opentripplanner.model.GenericLocation;
-import org.opentripplanner.place.NearbyStopFinder;
-import org.opentripplanner.place.api.NearbyStop;
-import org.opentripplanner.routing.api.request.RouteRequest;
-import org.opentripplanner.routing.linking.LinkingContextFactory;
-import org.opentripplanner.routing.linking.LinkingContextRequest;
+import org.opentripplanner.street.api.nearbystop.CoordinateLinker;
+import org.opentripplanner.street.api.nearbystop.NearbyStop;
+import org.opentripplanner.street.api.nearbystop.NearbyStopFinder;
 import org.opentripplanner.street.api.request.StreetSearchRequest;
 import org.opentripplanner.street.linking.TemporaryVerticesContainer;
 import org.opentripplanner.street.model.StreetMode;
@@ -34,13 +29,16 @@ import org.opentripplanner.street.model.vertex.Vertex;
 import org.opentripplanner.street.search.StreetSearchBuilder;
 import org.opentripplanner.street.search.state.State;
 import org.opentripplanner.street.search.strategy.DominanceFunctions;
-import org.opentripplanner.streetadapter.StreetSearchRequestMapper;
 
 public class StreetNearbyStopFinder implements NearbyStopFinder {
 
-  private final LinkingContextFactory linkingContextFactory;
+  @Nullable
+  private final CoordinateLinker coordinateLinker;
+
   private final Collection<ExtensionRequestContext> extensionRequestContexts;
   private final Set<FeedScopedId> ignoreStops;
+  private final boolean includeAreaStops;
+  private final Runnable timeoutCheck;
 
   /**
    * Construct a NearbyStopFinder for the given graph and search radius.
@@ -48,19 +46,27 @@ public class StreetNearbyStopFinder implements NearbyStopFinder {
    * @param ignoreStops A set of stop ids to ignore and not return NearbyStops for.
    */
   private StreetNearbyStopFinder(
-    @Nullable LinkingContextFactory linkingContextFactory,
+    @Nullable CoordinateLinker coordinateLinker,
     Collection<ExtensionRequestContext> extensionRequestContexts,
-    Set<FeedScopedId> ignoreStops
+    Set<FeedScopedId> ignoreStops,
+    boolean includeAreaStops,
+    Runnable timeoutCheck
   ) {
     // This is temporarily nullable as we don't need it when we don't link coordinates, but soon
     // setting this everywhere will be easier once construction is moved to dagger
-    this.linkingContextFactory = linkingContextFactory;
+    this.coordinateLinker = coordinateLinker;
     this.extensionRequestContexts = requireNonNull(extensionRequestContexts);
     this.ignoreStops = requireNonNull(ignoreStops);
+    this.includeAreaStops = includeAreaStops;
+    this.timeoutCheck = requireNonNull(timeoutCheck);
   }
 
-  public static Builder of(LinkingContextFactory linkingContextFactory) {
-    return new Builder(linkingContextFactory);
+  /**
+   * @param coordinateLinker links the origin of {@link #findNearbyStops(Coordinate, double)}, may
+   *                         be {@code null} if that method is not used.
+   */
+  public static Builder of(@Nullable CoordinateLinker coordinateLinker) {
+    return new Builder(coordinateLinker);
   }
 
   @Override
@@ -83,7 +89,7 @@ public class StreetNearbyStopFinder implements NearbyStopFinder {
   @Override
   public Collection<NearbyStop> findNearbyStops(
     Vertex vertex,
-    RouteRequest routingRequest,
+    StreetSearchRequest request,
     StreetMode streetMode,
     boolean reverseDirection,
     Duration durationLimit,
@@ -91,7 +97,7 @@ public class StreetNearbyStopFinder implements NearbyStopFinder {
   ) {
     return findNearbyStops(
       Set.of(vertex),
-      routingRequest,
+      request,
       streetMode,
       reverseDirection,
       durationLimit,
@@ -101,7 +107,7 @@ public class StreetNearbyStopFinder implements NearbyStopFinder {
 
   /**
    * TODO we probably should get rid of this method and use the one below this. This is copied from
-   * {@link org.opentripplanner.place.placefinder.StreetNearbyPlaceFinder}.
+   * {@code StreetNearbyPlaceFinder} in the application module.
    */
   private void findClosestUsingStreets(
     double lat,
@@ -112,12 +118,10 @@ public class StreetNearbyStopFinder implements NearbyStopFinder {
     // RR dateTime defaults to currentTime.
     // If elapsed time is not capped, searches are very slow.
     try (var temporaryVerticesContainer = new TemporaryVerticesContainer()) {
-      var from = GenericLocation.fromCoordinate(lat, lon);
-      var linkingRequest = LinkingContextRequest.of()
-        .withFrom(from)
-        .withDirectMode(StreetMode.WALK)
-        .build();
-      var linkerContext = linkingContextFactory.create(temporaryVerticesContainer, linkingRequest);
+      var fromVertices = requireNonNull(coordinateLinker).linkForWalking(
+        temporaryVerticesContainer,
+        new Coordinate(lon, lat)
+      );
       // Make a normal OTP routing request so we can traverse edges and use GenericAStar
       // TODO make a function that builds normal routing requests from profile requests
       // TODO: This is incorrect, the configured defaults are not used.
@@ -125,12 +129,12 @@ public class StreetNearbyStopFinder implements NearbyStopFinder {
         .withWalk(it -> it.withSpeed(1))
         .build();
       StreetSearchBuilder.of()
-        .withPreStartHook(OTPRequestTimeoutException::checkForTimeout)
+        .withPreStartHook(timeoutCheck)
         .withSkipEdgeStrategy(skipEdgeStrategy)
         .withTraverseVisitor(visitor)
         .withDominanceFunction(new DominanceFunctions.ShortestDistance())
         .withRequest(request)
-        .withFrom(linkerContext.findVertices(from))
+        .withFrom(fromVertices)
         .run();
     }
   }
@@ -147,13 +151,13 @@ public class StreetNearbyStopFinder implements NearbyStopFinder {
    */
   public Collection<NearbyStop> findNearbyStops(
     Set<Vertex> originVertices,
-    RouteRequest request,
+    StreetSearchRequest request,
     StreetMode streetMode,
     boolean reverseDirection,
     Duration durationLimit,
     int maxStopCount
   ) {
-    OTPRequestTimeoutException.checkForTimeout();
+    timeoutCheck.run();
 
     var stopsFound = NearbyStopFactory.nearbyStopsForTransitStopVertices(
       getFilteredTransitStopVertices(originVertices),
@@ -170,15 +174,20 @@ public class StreetNearbyStopFinder implements NearbyStopFinder {
     }
     stopsFound = new ArrayList<>(stopsFound);
 
-    var visitor = new NearbyStopFinderVisitor(originVertices, ignoreStops, reverseDirection);
+    var visitor = new NearbyStopFinderVisitor(
+      originVertices,
+      ignoreStops,
+      reverseDirection,
+      includeAreaStops
+    );
 
     var streetSearch = StreetSearchBuilder.of()
-      .withPreStartHook(OTPRequestTimeoutException::checkForTimeout)
+      .withPreStartHook(timeoutCheck)
       .withSkipEdgeStrategy(new DurationSkipEdgeStrategy<>(durationLimit))
       .withDominanceFunction(new DominanceFunctions.MinimumWeight())
       .withTraverseVisitor(visitor)
       .withRequest(
-        StreetSearchRequestMapper.map(request)
+        StreetSearchRequest.copyOf(request)
           .withMode(streetMode)
           .withExtensionRequestContexts(extensionRequestContexts)
           .withArriveBy(reverseDirection)
@@ -197,7 +206,7 @@ public class StreetNearbyStopFinder implements NearbyStopFinder {
 
     stopsFound.addAll(visitor.transitStopsFound());
 
-    if (OTPFeature.FlexRouting.isOn()) {
+    if (includeAreaStops) {
       for (var statesForAreaStopIds : visitor.statesForAreaStopIds()) {
         var areaStopId = statesForAreaStopIds.getKey();
         var min = statesForAreaStopIds.getValue();
@@ -249,12 +258,16 @@ public class StreetNearbyStopFinder implements NearbyStopFinder {
 
   public static class Builder {
 
-    private final LinkingContextFactory linkingContextFactory;
+    @Nullable
+    private final CoordinateLinker coordinateLinker;
+
     private Collection<ExtensionRequestContext> extensionRequestContexts = List.of();
     private Set<FeedScopedId> ignoreStops = Set.of();
+    private boolean includeAreaStops = false;
+    private Runnable timeoutCheck = () -> {};
 
-    public Builder(LinkingContextFactory linkingContextFactory) {
-      this.linkingContextFactory = linkingContextFactory;
+    public Builder(@Nullable CoordinateLinker coordinateLinker) {
+      this.coordinateLinker = coordinateLinker;
     }
 
     /**
@@ -279,11 +292,31 @@ public class StreetNearbyStopFinder implements NearbyStopFinder {
       return this;
     }
 
+    /**
+     * Also return the area stops of flex trips, reachable from a street vertex where a car can
+     * board. Off by default.
+     */
+    public Builder withAreaStops(boolean includeAreaStops) {
+      this.includeAreaStops = includeAreaStops;
+      return this;
+    }
+
+    /**
+     * A check run before each search, which throws to abort a search whose request has timed out.
+     * Does nothing by default.
+     */
+    public Builder withTimeoutCheck(Runnable timeoutCheck) {
+      this.timeoutCheck = timeoutCheck;
+      return this;
+    }
+
     public StreetNearbyStopFinder build() {
       return new StreetNearbyStopFinder(
-        linkingContextFactory,
+        coordinateLinker,
         extensionRequestContexts,
-        ignoreStops
+        ignoreStops,
+        includeAreaStops,
+        timeoutCheck
       );
     }
   }

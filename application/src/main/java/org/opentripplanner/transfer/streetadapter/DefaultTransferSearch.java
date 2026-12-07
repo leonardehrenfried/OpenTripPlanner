@@ -6,10 +6,10 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Predicate;
 import org.opentripplanner.core.model.id.FeedScopedId;
-import org.opentripplanner.place.NearbyStopFinder;
-import org.opentripplanner.place.api.NearbyStop;
 import org.opentripplanner.routing.api.request.RouteRequest;
 import org.opentripplanner.routing.cost.CostLimit;
+import org.opentripplanner.street.api.nearbystop.NearbyStop;
+import org.opentripplanner.street.api.nearbystop.NearbyStopFinder;
 import org.opentripplanner.street.api.request.StreetSearchRequest;
 import org.opentripplanner.street.graph.Graph;
 import org.opentripplanner.street.model.StreetMode;
@@ -57,6 +57,9 @@ final class DefaultTransferSearch implements TransferSearch<NearbyStop> {
   private final RouteRequest routeRequest;
   private final StreetSearchRequest streetSearchRequest;
 
+  /** The request of the nearby stop search, which starts now rather than at the epoch. */
+  private final StreetSearchRequest nearbyStopSearchRequest;
+
   /**
    * @param isTransferSource only the stops accepted by this predicate have transfers from them, no
    *                         paths are found for the others.
@@ -81,6 +84,7 @@ final class DefaultTransferSearch implements TransferSearch<NearbyStop> {
     this.allowedModes = allowedModes;
     this.routeRequest = routeRequest;
     this.streetSearchRequest = streetSearchRequest(routeRequest);
+    this.nearbyStopSearchRequest = StreetSearchRequestMapper.map(routeRequest).build();
   }
 
   @Override
@@ -104,7 +108,7 @@ final class DefaultTransferSearch implements TransferSearch<NearbyStop> {
     }
     var nearbyStops = nearbyStopFinder.findNearbyStops(
       vertex,
-      routeRequest,
+      nearbyStopSearchRequest,
       mode(routeRequest),
       false,
       searchLimit.get(),

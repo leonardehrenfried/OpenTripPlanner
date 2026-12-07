@@ -1,4 +1,4 @@
-package org.opentripplanner.place.api;
+package org.opentripplanner.street.api.nearbystop;
 
 import java.io.Serializable;
 import java.time.Duration;
@@ -7,8 +7,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import org.opentripplanner.core.model.id.FeedScopedId;
-import org.opentripplanner.place.nearbystopfinder.ChronologicalGraphPath;
 import org.opentripplanner.street.model.edge.Edge;
+import org.opentripplanner.street.nearbystop.ChronologicalGraphPath;
 import org.opentripplanner.street.search.state.State;
 
 /**

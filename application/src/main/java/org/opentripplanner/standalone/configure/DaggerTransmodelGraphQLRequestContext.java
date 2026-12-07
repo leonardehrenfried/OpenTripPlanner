@@ -4,10 +4,7 @@ import org.jspecify.annotations.Nullable;
 import org.opentripplanner.apis.transmodel.TransmodelGraphQLRequestContext;
 import org.opentripplanner.ext.empiricaldelay.EmpiricalDelayService;
 import org.opentripplanner.place.NearbyPlaceFinder;
-import org.opentripplanner.place.NearbyStopFinder;
-import org.opentripplanner.place.api.NearbyStop;
-import org.opentripplanner.place.nearbystopfinder.StraightLineNearbyStopFinder;
-import org.opentripplanner.place.nearbystopfinder.StreetNearbyStopFinder;
+import org.opentripplanner.place.nearbystopfinder.NearbyStopFinderFactory;
 import org.opentripplanner.place.placefinder.StreetNearbyPlaceFinder;
 import org.opentripplanner.routing.api.RoutingService;
 import org.opentripplanner.routing.api.request.RouteRequest;
@@ -16,6 +13,8 @@ import org.opentripplanner.routing.services.TransitAlertService;
 import org.opentripplanner.service.shape.ShapeService;
 import org.opentripplanner.service.vehicleparking.VehicleParkingService;
 import org.opentripplanner.service.vehiclerental.VehicleRentalService;
+import org.opentripplanner.street.api.nearbystop.NearbyStop;
+import org.opentripplanner.street.api.nearbystop.NearbyStopFinder;
 import org.opentripplanner.street.graph.Graph;
 import org.opentripplanner.street.service.StreetLimitationParametersService;
 import org.opentripplanner.street.service.streetdetails.StreetDetailsService;
@@ -114,8 +113,10 @@ final class DaggerTransmodelGraphQLRequestContext implements TransmodelGraphQLRe
   public synchronized NearbyStopFinder nearbyStopFinder() {
     if (nearbyStopFinder == null) {
       nearbyStopFinder = factory.graph().hasStreets
-        ? StreetNearbyStopFinder.of(factory.linkingContextFactory()).build()
-        : new StraightLineNearbyStopFinder(factory.transitService()::findRegularStopsByBoundingBox);
+        ? NearbyStopFinderFactory.street(factory.linkingContextFactory()).build()
+        : NearbyStopFinderFactory.straightLine(
+            factory.transitService()::findRegularStopsByBoundingBox
+          );
     }
     return nearbyStopFinder;
   }

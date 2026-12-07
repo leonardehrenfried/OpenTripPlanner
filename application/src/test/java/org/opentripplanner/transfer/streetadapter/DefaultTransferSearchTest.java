@@ -16,12 +16,13 @@ import org.junit.jupiter.api.Test;
 import org.locationtech.jts.geom.Coordinate;
 import org.opentripplanner._support.geometry.Coordinates;
 import org.opentripplanner.core.model.id.FeedScopedId;
-import org.opentripplanner.place.NearbyStopFinder;
-import org.opentripplanner.place.api.NearbyStop;
 import org.opentripplanner.raptor.spi.RaptorCostConverter;
 import org.opentripplanner.routing.api.request.RouteRequest;
 import org.opentripplanner.routing.cost.CostLimit;
 import org.opentripplanner.routing.linking.TransitStopVertexBuilderFactory;
+import org.opentripplanner.street.api.nearbystop.NearbyStop;
+import org.opentripplanner.street.api.nearbystop.NearbyStopFinder;
+import org.opentripplanner.street.api.request.StreetSearchRequest;
 import org.opentripplanner.street.graph.Graph;
 import org.opentripplanner.street.model.StreetMode;
 import org.opentripplanner.street.model.StreetModelForTest;
@@ -333,7 +334,7 @@ class DefaultTransferSearchTest {
     @Override
     public Collection<NearbyStop> findNearbyStops(
       Vertex vertex,
-      RouteRequest routingRequest,
+      StreetSearchRequest routingRequest,
       StreetMode streetMode,
       boolean reverseDirection,
       Duration durationLimit,

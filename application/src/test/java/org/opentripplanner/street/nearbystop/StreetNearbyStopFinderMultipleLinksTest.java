@@ -1,21 +1,23 @@
-package org.opentripplanner.place.nearbystopfinder;
+package org.opentripplanner.street.nearbystop;
 
 import static com.google.common.truth.Truth.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.opentripplanner.place.nearbystopfinder.StreetNearbyStopFinderTest.sort;
+import static org.opentripplanner.street.nearbystop.StreetNearbyStopFinderTest.sort;
 
 import java.time.Duration;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.opentripplanner.place.api.NearbyStop;
+import org.opentripplanner.place.nearbystopfinder.NearbyStopFinderFactory;
 import org.opentripplanner.routing.algorithm.GraphRoutingTest;
 import org.opentripplanner.routing.api.request.RouteRequest;
+import org.opentripplanner.street.api.nearbystop.NearbyStop;
 import org.opentripplanner.street.geometry.WgsCoordinate;
 import org.opentripplanner.street.model.StreetMode;
 import org.opentripplanner.street.model.vertex.TransitStopVertex;
+import org.opentripplanner.streetadapter.StreetSearchRequestMapper;
 
 class StreetNearbyStopFinderMultipleLinksTest extends GraphRoutingTest {
 
@@ -61,12 +63,12 @@ class StreetNearbyStopFinderMultipleLinksTest extends GraphRoutingTest {
     // Max-stop-count should work correctly even though there are multiple links B <-> stopB
     var durationLimit = Duration.ofMinutes(10);
     var maxStopCount = 3;
-    var finder = StreetNearbyStopFinder.of(null).build();
+    var finder = NearbyStopFinderFactory.street(null).build();
 
     var sortedNearbyStops = sort(
       finder.findNearbyStops(
         stopA,
-        RouteRequest.defaultValue(),
+        StreetSearchRequestMapper.map(RouteRequest.defaultValue()).build(),
         StreetMode.WALK,
         false,
         durationLimit,

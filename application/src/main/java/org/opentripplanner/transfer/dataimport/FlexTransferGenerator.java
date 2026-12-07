@@ -17,16 +17,16 @@ import org.opentripplanner.core.model.id.FeedScopedId;
 import org.opentripplanner.ext.flex.FlexIndex;
 import org.opentripplanner.framework.application.OTPFeature;
 import org.opentripplanner.graph_builder.model.GraphBuilderModule;
-import org.opentripplanner.place.NearbyStopFinder;
-import org.opentripplanner.place.api.NearbyStop;
+import org.opentripplanner.place.nearbystopfinder.NearbyStopFinderFactory;
 import org.opentripplanner.place.nearbystopfinder.PatternConsideringNearbyStopFinder;
-import org.opentripplanner.place.nearbystopfinder.StraightLineNearbyStopFinder;
-import org.opentripplanner.place.nearbystopfinder.StreetNearbyStopFinder;
 import org.opentripplanner.routing.api.request.RouteRequest;
+import org.opentripplanner.street.api.nearbystop.NearbyStop;
+import org.opentripplanner.street.api.nearbystop.NearbyStopFinder;
 import org.opentripplanner.street.graph.Graph;
 import org.opentripplanner.street.model.StreetMode;
 import org.opentripplanner.street.model.edge.Edge;
 import org.opentripplanner.street.model.vertex.TransitStopVertex;
+import org.opentripplanner.streetadapter.StreetSearchRequestMapper;
 import org.opentripplanner.transfer.dataimport.api.FlexTransferParameters;
 import org.opentripplanner.transfer.regular.TransferRepository;
 import org.opentripplanner.transfer.regular.model.PathTransfer;
@@ -255,10 +255,10 @@ public class FlexTransferGenerator implements GraphBuilderModule {
       LOG.info(
         "Creating flex transfer edges between stops using straight line distance (not streets)..."
       );
-      finder = new StraightLineNearbyStopFinder(siteRepository::findRegularStops);
+      finder = NearbyStopFinderFactory.straightLine(siteRepository::findRegularStops);
     } else {
       LOG.info("Creating flex transfer edges between stops using the street network from OSM...");
-      finder = StreetNearbyStopFinder.of(null).build();
+      finder = NearbyStopFinderFactory.street(null).build();
     }
 
     if (OTPFeature.ConsiderPatternsForDirectTransfers.isOn()) {
@@ -309,10 +309,11 @@ public class FlexTransferGenerator implements GraphBuilderModule {
     for (RouteRequest transferProfile : flexTransferRequests) {
       // Flex transfer requests only use the WALK mode.
       StreetMode mode = StreetMode.WALK;
+      var streetRequest = StreetSearchRequestMapper.map(transferProfile).build();
 
       for (NearbyStop sd : nearbyStopFinder.findNearbyStops(
         ts0,
-        transferProfile,
+        streetRequest,
         mode,
         false,
         maxTransferDuration,
@@ -327,7 +328,7 @@ public class FlexTransferGenerator implements GraphBuilderModule {
 
       for (NearbyStop sd : nearbyStopFinder.findNearbyStops(
         ts0,
-        transferProfile,
+        streetRequest,
         mode,
         true,
         maxTransferDuration,

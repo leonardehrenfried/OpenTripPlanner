@@ -4,16 +4,16 @@ import jakarta.inject.Inject;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
-import org.opentripplanner.place.NearbyStopFinder;
-import org.opentripplanner.place.api.NearbyStop;
-import org.opentripplanner.place.nearbystopfinder.StraightLineNearbyStopFinder;
-import org.opentripplanner.place.nearbystopfinder.StreetNearbyStopFinder;
+import org.opentripplanner.place.nearbystopfinder.NearbyStopFinderFactory;
 import org.opentripplanner.routing.api.request.RouteRequest;
 import org.opentripplanner.routing.via.ViaCoordinateTransferFactory;
 import org.opentripplanner.routing.via.model.ViaCoordinateTransfer;
+import org.opentripplanner.street.api.nearbystop.NearbyStop;
+import org.opentripplanner.street.api.nearbystop.NearbyStopFinder;
 import org.opentripplanner.street.geometry.WgsCoordinate;
 import org.opentripplanner.street.graph.Graph;
 import org.opentripplanner.street.model.vertex.Vertex;
+import org.opentripplanner.streetadapter.StreetSearchRequestMapper;
 import org.opentripplanner.transit.service.TransitService;
 
 public class DefaultViaCoordinateTransferFactory implements ViaCoordinateTransferFactory {
@@ -75,9 +75,9 @@ public class DefaultViaCoordinateTransferFactory implements ViaCoordinateTransfe
    */
   private NearbyStopFinder createNearbyStopFinder() {
     if (!graph.hasStreets) {
-      return new StraightLineNearbyStopFinder(transitService::findRegularStopsByBoundingBox);
+      return NearbyStopFinderFactory.straightLine(transitService::findRegularStopsByBoundingBox);
     } else {
-      return StreetNearbyStopFinder.of(null).build();
+      return NearbyStopFinderFactory.street(null).build();
     }
   }
 
@@ -93,7 +93,7 @@ public class DefaultViaCoordinateTransferFactory implements ViaCoordinateTransfe
     var transferMode = request.journey().transfer().mode();
     var r = finder.findNearbyStops(
       viaVertex,
-      request,
+      StreetSearchRequestMapper.map(request).build(),
       transferMode,
       reverseDirection,
       radiusAsDuration,

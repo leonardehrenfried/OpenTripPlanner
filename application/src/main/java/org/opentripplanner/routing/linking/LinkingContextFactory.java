@@ -23,6 +23,7 @@ import org.opentripplanner.routing.api.response.RoutingErrorCode;
 import org.opentripplanner.routing.error.RoutingValidationException;
 import org.opentripplanner.routing.linking.internal.VertexCreationService;
 import org.opentripplanner.routing.linking.internal.VertexCreationService.LocationType;
+import org.opentripplanner.street.api.nearbystop.CoordinateLinker;
 import org.opentripplanner.street.geometry.GeometryUtils;
 import org.opentripplanner.street.graph.Graph;
 import org.opentripplanner.street.linking.TemporaryVerticesContainer;
@@ -39,7 +40,7 @@ import org.opentripplanner.transit.SiteResolver;
  * if it was not possible. The responsibility of cleaning up the temporary vertices and edges is on
  * the {@link TemporaryVerticesContainer}.
  */
-public class LinkingContextFactory {
+public class LinkingContextFactory implements CoordinateLinker {
 
   private final Graph graph;
   private final VertexCreationService vertexCreationService;
@@ -102,6 +103,13 @@ public class LinkingContextFactory {
       verticesForVisitViaLocationsWithCoordinates
     );
     return new LinkingContext(verticesByLocation, fromStopVertices, toStopVertices);
+  }
+
+  @Override
+  public Set<Vertex> linkForWalking(TemporaryVerticesContainer container, Coordinate coordinate) {
+    var from = GenericLocation.fromCoordinate(coordinate.y, coordinate.x);
+    var request = LinkingContextRequest.of().withFrom(from).withDirectMode(StreetMode.WALK).build();
+    return create(container, request).findVertices(from);
   }
 
   /// Get vertices or create a temporary vertex for a given GenericLocation

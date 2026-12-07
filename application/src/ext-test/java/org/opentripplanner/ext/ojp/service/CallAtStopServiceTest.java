@@ -14,10 +14,10 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.locationtech.jts.geom.Coordinate;
 import org.opentripplanner.core.model.id.FeedScopedId;
-import org.opentripplanner.place.NearbyStopFinder;
-import org.opentripplanner.place.api.NearbyStop;
-import org.opentripplanner.place.nearbystopfinder.StraightLineNearbyStopFinder;
-import org.opentripplanner.routing.api.request.RouteRequest;
+import org.opentripplanner.place.nearbystopfinder.NearbyStopFinderFactory;
+import org.opentripplanner.street.api.nearbystop.NearbyStop;
+import org.opentripplanner.street.api.nearbystop.NearbyStopFinder;
+import org.opentripplanner.street.api.request.StreetSearchRequest;
 import org.opentripplanner.street.geometry.WgsCoordinate;
 import org.opentripplanner.street.model.StreetMode;
 import org.opentripplanner.street.model.vertex.Vertex;
@@ -32,8 +32,8 @@ import org.opentripplanner.transit.service.ArrivalDeparture;
 class CallAtStopServiceTest {
 
   private final TransitTestEnvironmentBuilder envBuilder = TransitTestEnvironment.of();
-  private static final NearbyStopFinder NEARBY_STOP_FINDER = new StraightLineNearbyStopFinder(e ->
-    List.of()
+  private static final NearbyStopFinder NEARBY_STOP_FINDER = NearbyStopFinderFactory.straightLine(
+    e -> List.of()
   );
 
   private static final String STOP_A_ID = "A";
@@ -112,7 +112,7 @@ class CallAtStopServiceTest {
       @Override
       public Collection<NearbyStop> findNearbyStops(
         Vertex vertex,
-        RouteRequest routingRequest,
+        StreetSearchRequest routingRequest,
         StreetMode streetMode,
         boolean reverseDirection,
         Duration durationLimit,

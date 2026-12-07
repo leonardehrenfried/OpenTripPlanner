@@ -1,4 +1,4 @@
-package org.opentripplanner.place.nearbystopfinder;
+package org.opentripplanner.street.nearbystop;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -8,11 +8,13 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.locationtech.jts.geom.Coordinate;
 import org.opentripplanner.TestOtpModel;
-import org.opentripplanner.place.api.NearbyStop;
+import org.opentripplanner.place.nearbystopfinder.NearbyStopFinderFactory;
 import org.opentripplanner.routing.algorithm.GraphRoutingTest;
 import org.opentripplanner.routing.api.request.RouteRequest;
+import org.opentripplanner.street.api.nearbystop.NearbyStop;
 import org.opentripplanner.street.model.StreetMode;
 import org.opentripplanner.street.model.vertex.TransitStopVertex;
+import org.opentripplanner.streetadapter.StreetSearchRequestMapper;
 import org.opentripplanner.transit.service.SiteRepository;
 
 class StraightLineNearbyStopFinderTest extends GraphRoutingTest {
@@ -43,7 +45,7 @@ class StraightLineNearbyStopFinderTest extends GraphRoutingTest {
     var ns1 = new NearbyStop(S1.getId(), 0, null, null);
     var ns2 = new NearbyStop(S2.getId(), 1112, null, null);
 
-    var subject = new StraightLineNearbyStopFinder(siteRepository::findRegularStops);
+    var subject = NearbyStopFinderFactory.straightLine(siteRepository::findRegularStops);
     var coordinate = new Coordinate(19.000, 47.500);
     assertEquals(List.of(ns1), subject.findNearbyStops(coordinate, 100));
 
@@ -55,11 +57,11 @@ class StraightLineNearbyStopFinderTest extends GraphRoutingTest {
     var ns1 = new NearbyStop(S1.getId(), 0, null, null);
     var ns2 = new NearbyStop(S2.getId(), 1112, null, null);
 
-    var subject = new StraightLineNearbyStopFinder(siteRepository::findRegularStops);
+    var subject = NearbyStopFinderFactory.straightLine(siteRepository::findRegularStops);
 
     var limitedStops = subject.findNearbyStops(
       S1,
-      RouteRequest.defaultValue(),
+      StreetSearchRequestMapper.map(RouteRequest.defaultValue()).build(),
       StreetMode.WALK,
       false,
       Duration.ofSeconds(3000),
@@ -69,7 +71,7 @@ class StraightLineNearbyStopFinderTest extends GraphRoutingTest {
 
     var unlimitedStops = subject.findNearbyStops(
       S1,
-      RouteRequest.defaultValue(),
+      StreetSearchRequestMapper.map(RouteRequest.defaultValue()).build(),
       StreetMode.WALK,
       false,
       Duration.ofSeconds(3000),

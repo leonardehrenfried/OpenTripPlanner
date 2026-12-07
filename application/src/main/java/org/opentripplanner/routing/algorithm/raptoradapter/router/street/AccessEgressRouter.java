@@ -5,13 +5,15 @@ import java.util.Collection;
 import java.util.List;
 import java.util.stream.Collectors;
 import org.opentripplanner.framework.application.OTPRequestTimeoutException;
-import org.opentripplanner.place.api.NearbyStop;
-import org.opentripplanner.place.nearbystopfinder.NearbyStopFactory;
-import org.opentripplanner.place.nearbystopfinder.StreetNearbyStopFinder;
+import org.opentripplanner.place.nearbystopfinder.NearbyStopFinderFactory;
 import org.opentripplanner.routing.api.request.RouteRequest;
 import org.opentripplanner.routing.linking.LinkingContext;
+import org.opentripplanner.street.api.nearbystop.NearbyStop;
+import org.opentripplanner.street.api.request.StreetSearchRequest;
 import org.opentripplanner.street.model.StreetMode;
 import org.opentripplanner.street.model.edge.ExtensionRequestContext;
+import org.opentripplanner.street.nearbystop.NearbyStopFactory;
+import org.opentripplanner.streetadapter.StreetSearchRequestMapper;
 import org.opentripplanner.utils.collection.ListUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -37,11 +39,13 @@ public class AccessEgressRouter {
   ) {
     OTPRequestTimeoutException.checkForTimeout();
 
+    var streetRequest = StreetSearchRequestMapper.map(request).build();
+
     // Note: We calculate access/egresses in two parts. First we fetch the stops with zero distance.
     // Then we do street search. This is because some stations might use the centroid for street
     // routing, but should still give zero distance access/egresses to its child-stops.
     var zeroDistanceAccessEgress = findAccessEgressWithZeroDistance(
-      request,
+      streetRequest,
       streetMode,
       accessOrEgress,
       linkingContext
@@ -56,13 +60,13 @@ public class AccessEgressRouter {
     var originVertices = accessOrEgress.isAccess()
       ? linkingContext.findVertices(request.from())
       : linkingContext.findVertices(request.to());
-    var streetAccessEgress = StreetNearbyStopFinder.of(null)
+    var streetAccessEgress = NearbyStopFinderFactory.street(null)
       .withIgnoreStops(ignoreStops)
       .withExtensionRequestContexts(extensionRequestContexts)
       .build()
       .findNearbyStops(
         originVertices,
-        request,
+        streetRequest,
         streetMode,
         accessOrEgress.isEgress(),
         durationLimit,
@@ -79,7 +83,7 @@ public class AccessEgressRouter {
    * return an empty list if the source/destination is not a stopId.
    */
   private static List<NearbyStop> findAccessEgressWithZeroDistance(
-    RouteRequest routeRequest,
+    StreetSearchRequest streetRequest,
     StreetMode streetMode,
     AccessEgressType accessOrEgress,
     LinkingContext linkingContext
@@ -91,7 +95,7 @@ public class AccessEgressRouter {
     return NearbyStopFactory.nearbyStopsForTransitStopVertices(
       transitStopVertices,
       accessOrEgress.isEgress(),
-      routeRequest,
+      streetRequest,
       streetMode
     );
   }

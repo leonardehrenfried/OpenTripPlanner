@@ -1,32 +1,36 @@
-package org.opentripplanner.place.nearbystopfinder;
+package org.opentripplanner.street.nearbystop;
 
-import static org.opentripplanner.place.api.NearbyStop.ofZeroDistance;
+import static org.opentripplanner.street.api.nearbystop.NearbyStop.ofZeroDistance;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Set;
-import org.opentripplanner.place.api.NearbyStop;
-import org.opentripplanner.routing.api.request.RouteRequest;
+import org.opentripplanner.street.api.nearbystop.NearbyStop;
+import org.opentripplanner.street.api.request.StreetSearchRequest;
 import org.opentripplanner.street.model.StreetMode;
 import org.opentripplanner.street.model.vertex.TransitStopVertex;
 import org.opentripplanner.street.search.state.State;
-import org.opentripplanner.streetadapter.StreetSearchRequestMapper;
 
 public class NearbyStopFactory {
 
   /**
-   * Create zero distance NearbyStops given a list of TransitStopVertices
+   * Create zero distance NearbyStops given a list of TransitStopVertices. The states are created
+   * with the rules of a transfer request: they start at the epoch and have no envelopes.
    */
   public static List<NearbyStop> nearbyStopsForTransitStopVertices(
     Set<TransitStopVertex> stopVertices,
     boolean reverseDirection,
-    RouteRequest routeRequest,
+    StreetSearchRequest request,
     StreetMode mode
   ) {
     if (stopVertices.isEmpty()) {
       return List.of();
     }
 
-    var streetSearchRequest = StreetSearchRequestMapper.mapToTransferRequest(routeRequest)
+    var streetSearchRequest = StreetSearchRequest.copyOf(request)
+      .withFromEnvelope(null)
+      .withToEnvelope(null)
+      .withStartTime(Instant.EPOCH)
       .withArriveBy(reverseDirection)
       .withMode(mode)
       .build();
