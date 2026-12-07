@@ -24,6 +24,7 @@ import org.opentripplanner.routing.impl.TransitAlertServiceImpl;
 import org.opentripplanner.routing.linking.LinkingContextFactory;
 import org.opentripplanner.routing.linking.internal.VertexCreationService;
 import org.opentripplanner.service.vehiclerental.GeofencingZoneService;
+import org.opentripplanner.street.api.path.SerializableStreetPath;
 import org.opentripplanner.street.api.request.StreetSearchRequest;
 import org.opentripplanner.street.geometry.GeometryUtils;
 import org.opentripplanner.street.geometry.WgsCoordinate;
@@ -45,7 +46,6 @@ import org.opentripplanner.street.service.streetdetails.model.Level;
 import org.opentripplanner.transfer.constrained.model.ConstrainedTransfer;
 import org.opentripplanner.transfer.constrained.model.TransferConstraint;
 import org.opentripplanner.transfer.constrained.model.TripTransferPoint;
-import org.opentripplanner.transfer.regular.model.StreetTransferPath;
 import org.opentripplanner.transit.model.TransitTestEnvironment;
 import org.opentripplanner.transit.model.TransitTestEnvironmentBuilder;
 import org.opentripplanner.transit.model.TripInput;
@@ -114,7 +114,7 @@ public class RefetchItineraryServiceTest {
 
   // Setup transfers
   private static final RegularTransferRepositorySnapshot<
-    StreetTransferPath,
+    SerializableStreetPath,
     RouteRequest
   > REGULAR_TRANSFERS = createRegularTransfers(STOP_B, STOP_C, GRAPH);
 
@@ -519,16 +519,13 @@ public class RefetchItineraryServiceTest {
   }
 
   public static RegularTransferRepositorySnapshot<
-    StreetTransferPath,
+    SerializableStreetPath,
     RouteRequest
   > createRegularTransfers(RegularStop from, RegularStop to, Graph graph) {
     var edges = findPath(from, to, graph);
-    var length = edges.stream().mapToDouble(Edge::getDistanceMeters).sum();
-    var streetPath = EdgeTraverser.createPath(
-      edges,
-      StreetSearchRequest.of().build()
-    ).orElseThrow();
-    var path = new StreetTransferPath(to.getId(), length, streetPath);
+    var path = EdgeTraverser.createPath(edges, StreetSearchRequest.of().build())
+      .orElseThrow()
+      .toSerializable();
     return FixedRegularTransfers.of().add(from, to, path).snapshot();
   }
 

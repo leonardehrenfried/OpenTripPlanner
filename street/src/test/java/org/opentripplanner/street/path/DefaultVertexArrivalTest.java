@@ -107,17 +107,16 @@ class DefaultVertexArrivalTest {
 
   @ParameterizedTest
   @ValueSource(booleans = { false, true })
-  void withoutStatesIsChronological(boolean arriveBy) {
+  void toSerializableIsChronological(boolean arriveBy) {
     var state = search(arriveBy);
     var expected = (DefaultStreetPath) DefaultVertexArrival.of(state).toPath();
 
-    var path = (DefaultStreetPath) DefaultVertexArrival.of(state).withoutStates();
+    var path = (DefaultSerializableStreetPath) DefaultVertexArrival.of(state).toSerializable();
 
     assertEquals(expected.edges(), path.edges());
     assertEquals(expected.fromVertex(), path.fromVertex());
     assertEquals(expected.toVertex(), path.toVertex());
-    assertEquals(expected.startTime(), path.startTime());
-    assertEquals(expected.endTime(), path.endTime());
+    assertEquals(expected.toSerializable(), path);
   }
 
   @Test

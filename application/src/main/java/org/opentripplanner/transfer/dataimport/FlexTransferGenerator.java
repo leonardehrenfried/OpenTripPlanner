@@ -23,7 +23,7 @@ import org.opentripplanner.place.nearbystopfinder.PatternConsideringNearbyStopFi
 import org.opentripplanner.place.nearbystopfinder.StraightLineNearbyStopFinder;
 import org.opentripplanner.place.nearbystopfinder.StreetNearbyStopFinder;
 import org.opentripplanner.routing.api.request.RouteRequest;
-import org.opentripplanner.street.api.path.StreetPath;
+import org.opentripplanner.street.api.path.SerializableStreetPath;
 import org.opentripplanner.street.graph.Graph;
 import org.opentripplanner.street.model.StreetMode;
 import org.opentripplanner.street.model.vertex.TransitStopVertex;
@@ -280,7 +280,7 @@ public class FlexTransferGenerator implements GraphBuilderModule {
     Map<TransferKey, PathTransfer> distinctTransfers,
     StreetMode mode
   ) {
-    var path = sd.arrival().withoutStates();
+    var path = sd.toSerializablePath();
     TransferKey transferKey = new TransferKey(from, to, path);
     PathTransfer pathTransfer = distinctTransfers.get(transferKey);
     if (pathTransfer == null) {
@@ -347,5 +347,9 @@ public class FlexTransferGenerator implements GraphBuilderModule {
    * Transfers are distinct by their stops and the edges of their path: two street paths are equal
    * if they traverse the same edges.
    */
-  private record TransferKey(StopLocation source, StopLocation target, @Nullable StreetPath path) {}
+  private record TransferKey(
+    StopLocation source,
+    StopLocation target,
+    SerializableStreetPath path
+  ) {}
 }

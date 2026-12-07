@@ -47,9 +47,9 @@ public interface VertexArrival {
   /// be expensive, see the class documentation.
   StreetPath toPath();
 
-  /// The chronological path without the states of the search, keeping only what can be computed
-  /// from the edges. Unlike [#toPath()] this is cheap, it never reverses the states. Use it for
-  /// paths which are kept for a long time, like transfers, so that the search states can be
-  /// garbage collected. Use [StreetPath#reTraverse] to get a complete path again.
-  StreetPath withoutStates();
+  /// The edges of the chronological path, without the states of the search. Unlike [#toPath()]
+  /// this is cheap, it never reverses the states. Use it for paths which are kept for a long time,
+  /// like transfers, so that the search states can be garbage collected. Use
+  /// [SerializableStreetPath#reTraverse] to get the full path again.
+  SerializableStreetPath toSerializable();
 }

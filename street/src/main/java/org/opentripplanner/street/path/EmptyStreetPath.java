@@ -3,13 +3,12 @@ package org.opentripplanner.street.path;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
-import java.util.Optional;
 import org.locationtech.jts.geom.LineString;
 import org.opentripplanner.core.model.basic.Cost;
 import org.opentripplanner.street.api.path.ElevationChange;
+import org.opentripplanner.street.api.path.SerializableStreetPath;
 import org.opentripplanner.street.api.path.StreetLeg;
 import org.opentripplanner.street.api.path.StreetPath;
-import org.opentripplanner.street.api.request.StreetSearchRequest;
 import org.opentripplanner.street.geometry.GeometryUtils;
 import org.opentripplanner.street.model.vertex.Vertex;
 import org.opentripplanner.street.service.streetdetails.StreetDetailsService;
@@ -66,14 +65,11 @@ public enum EmptyStreetPath implements StreetPath {
     return 0;
   }
 
+  /// The empty path does not know the length of the way it stands for, use
+  /// [SerializableStreetPath#straightLine(double)] instead.
   @Override
-  public Optional<StreetPath> reTraverse(StreetSearchRequest request) {
-    return Optional.of(this);
-  }
-
-  @Override
-  public StreetPath withoutStates() {
-    return this;
+  public SerializableStreetPath toSerializable() {
+    throw new UnsupportedOperationException(NO_SEARCH_MESSAGE);
   }
 
   @Override

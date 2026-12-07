@@ -44,11 +44,11 @@ import org.opentripplanner.standalone.config.ConfigModel;
 import org.opentripplanner.standalone.configure.DaggerBindingKey.GenericType;
 import org.opentripplanner.standalone.server.MetricsLogging;
 import org.opentripplanner.street.StreetRepository;
+import org.opentripplanner.street.api.path.SerializableStreetPath;
 import org.opentripplanner.street.graph.Graph;
 import org.opentripplanner.street.linking.VertexLinker;
 import org.opentripplanner.street.service.streetdetails.StreetDetailsRepository;
 import org.opentripplanner.transfer.regular.TransferRepository;
-import org.opentripplanner.transfer.regular.model.StreetTransferPath;
 import org.opentripplanner.transit.configure.StaticTransitService;
 import org.opentripplanner.transit.repository.TimetableRepository;
 import org.opentripplanner.transit.repository.TimetableRepositorySnapshot;
@@ -86,12 +86,12 @@ class ConstructApplicationFactoryIntegrationTest {
     ),
     of(new GenericType<RepositoryHandle<TimetableRepositorySnapshot, TimetableRepository>>() {}),
     of(new GenericType<RepositoryHandle<ShapeRepositorySnapshot, ShapeRepository>>() {}),
-    of(new GenericType<RegularTransferBuildRepository<StreetTransferPath>>() {}),
+    of(new GenericType<RegularTransferBuildRepository<SerializableStreetPath>>() {}),
     of(
       new GenericType<
         RepositoryHandle<
-          RegularTransferRepositorySnapshot<StreetTransferPath, RouteRequest>,
-          RegularTransferRepository<StreetTransferPath>
+          RegularTransferRepositorySnapshot<SerializableStreetPath, RouteRequest>,
+          RegularTransferRepository<SerializableStreetPath>
         >
       >() {}
     ),

@@ -51,6 +51,7 @@ import org.opentripplanner.routing.algorithm.raptoradapter.transit.cost.DefaultC
 import org.opentripplanner.routing.api.request.RouteRequest;
 import org.opentripplanner.service.shape.ShapeTestFactory;
 import org.opentripplanner.standalone.api.TestServerContext;
+import org.opentripplanner.street.api.path.SerializableStreetPath;
 import org.opentripplanner.street.api.path.TestStreetPathHelper;
 import org.opentripplanner.street.graph.Graph;
 import org.opentripplanner.street.path.DefaultVertexArrival;
@@ -58,8 +59,6 @@ import org.opentripplanner.street.search.state.State;
 import org.opentripplanner.street.search.state.TestStateBuilder;
 import org.opentripplanner.street.service.streetdetails.internal.DefaultStreetDetailsRepository;
 import org.opentripplanner.street.service.streetdetails.internal.DefaultStreetDetailsService;
-import org.opentripplanner.transfer.regular.model.StreetTransferPath;
-import org.opentripplanner.transfer.regular.model.StreetTransferPathForTest;
 import org.opentripplanner.transit.dataimport.TimetableDataImport;
 import org.opentripplanner.transit.model._data.TransitRepositoryForTest;
 import org.opentripplanner.transit.model.framework.Deduplicator;
@@ -203,7 +202,7 @@ public class RaptorPathToItineraryMapperTest {
   void createItineraryWithOnBoardFlexAccess() {
     RaptorPathToItineraryMapper<TestTripSchedule> mapper = getRaptorPathToItineraryMapper(
       FixedRegularTransfers.of()
-        .add(S1, S2, StreetTransferPathForTest.straightLine(S2.getId(), 0))
+        .add(S1, S2, SerializableStreetPath.straightLine(0))
         .snapshot()
         .forRequest(RouteRequest.defaultValue())
     );
@@ -341,7 +340,7 @@ public class RaptorPathToItineraryMapperTest {
   }
 
   private RaptorPathToItineraryMapper<TestTripSchedule> getRaptorPathToItineraryMapper(
-    RegularTransfersService<StreetTransferPath> regularTransfers
+    RegularTransfersService<SerializableStreetPath> regularTransfers
   ) {
     Instant dateTime = LocalDateTime.of(2022, Month.OCTOBER, 10, 12, 0, 0)
       .atZone(ZoneIds.STOCKHOLM)

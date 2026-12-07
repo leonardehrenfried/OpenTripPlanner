@@ -7,7 +7,7 @@ import org.opentripplanner.core.model.basic.Cost;
 /// Builds a [VertexArrival] for tests, with the given values instead of running a street
 /// search.
 ///
-/// The arrival has no path: [VertexArrival#toPath()] and [VertexArrival#withoutStates()]
+/// The arrival has no path: [VertexArrival#toPath()] and [VertexArrival#toSerializable()]
 /// throw. Use the arrival of a real search, like `DefaultVertexArrival.of(state)`, if the test
 /// needs the path.
 public class TestVertexArrivalBuilder {
@@ -89,7 +89,7 @@ public class TestVertexArrivalBuilder {
       }
 
       @Override
-      public StreetPath withoutStates() {
+      public SerializableStreetPath toSerializable() {
         throw new UnsupportedOperationException("A test arrival has no path");
       }
 

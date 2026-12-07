@@ -43,11 +43,11 @@ import org.opentripplanner.standalone.api.TestServerContext;
 import org.opentripplanner.standalone.config.OtpConfigLoader;
 import org.opentripplanner.standalone.config.RouterConfig;
 import org.opentripplanner.standalone.config.routerconfig.RaptorEnvironmentFactory;
+import org.opentripplanner.street.api.path.SerializableStreetPath;
 import org.opentripplanner.street.graph.Graph;
 import org.opentripplanner.transfer.configure.StreetTransferFactory;
 import org.opentripplanner.transfer.regular.TransferRepository;
 import org.opentripplanner.transfer.regular.TransferServiceTestFactory;
-import org.opentripplanner.transfer.regular.model.StreetTransferPath;
 import org.opentripplanner.transit.dataimport.TimetableDataImport;
 import org.opentripplanner.transit.repository.DefaultTimetableRepository;
 import org.opentripplanner.transit.repository.TimetableRepository;
@@ -106,7 +106,7 @@ public class SpeedTest {
     ShapeDataImport shapeDataImport,
     TransferRepository transferRepository,
     TransferParameters<RouteRequest> transferProfiles,
-    RegularTransferBuildRepository<StreetTransferPath> regularTransferBuildRepository
+    RegularTransferBuildRepository<SerializableStreetPath> regularTransferBuildRepository
   ) {
     this.opts = opts;
     this.config = config;

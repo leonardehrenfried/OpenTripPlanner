@@ -19,7 +19,7 @@ import org.opentripplanner.TestOtpModel;
 import org.opentripplanner.framework.application.OTPFeature;
 import org.opentripplanner.standalone.api.TestServerContext;
 import org.opentripplanner.standalone.config.OtpConfigLoader;
-import org.opentripplanner.transfer.regular.model.StreetTransferPath;
+import org.opentripplanner.street.api.path.SerializableStreetPath;
 import org.opentripplanner.transit.speed_test.model.SpeedTestProfile;
 import org.opentripplanner.transit.speed_test.model.testcase.TestStatus;
 import org.opentripplanner.transit.speed_test.options.SpeedTestCmdLineOpts;
@@ -40,7 +40,7 @@ public class SpeedIntegrationTest {
   private static final File BASE_DIR = Path.of("src", "test", "resources", "speedtest").toFile();
 
   private static TestOtpModel model;
-  private static RegularTransferBuildRepository<StreetTransferPath> regularTransferBuildRepository;
+  private static RegularTransferBuildRepository<SerializableStreetPath> regularTransferBuildRepository;
 
   @BeforeAll
   static void setup() {

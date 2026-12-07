@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import org.opentripplanner.core.model.basic.Cost;
+import org.opentripplanner.street.api.path.SerializableStreetPath;
 import org.opentripplanner.street.api.path.StreetPath;
 import org.opentripplanner.street.api.path.VertexArrival;
 import org.opentripplanner.street.api.request.StreetSearchRequest;
@@ -106,12 +107,24 @@ public final class DefaultVertexArrival implements VertexArrival {
   ///              reversed, only its edges are used
   /// @return Empty if the edges can't be traversed
   public Optional<VertexArrival> continueSearchAfter(Duration gap, VertexArrival other) {
+    return continueSearchAfter(gap, Segment.of(other));
+  }
+
+  /// Continue the street search along the edges of a stored path, like a transfer, see
+  /// [#continueSearchAfter(Duration, VertexArrival)].
+  ///
+  /// @param other a path with at least one edge
+  /// @return Empty if the edges can't be traversed
+  public Optional<VertexArrival> continueSearchAfter(Duration gap, SerializableStreetPath other) {
+    return continueSearchAfter(gap, Segment.of(other));
+  }
+
+  private Optional<VertexArrival> continueSearchAfter(Duration gap, Segment segment) {
     boolean arriveBy = isArriveBy();
     var restartTime = arriveBy ? finalState.getTime().minus(gap) : finalState.getTime().plus(gap);
     var request = StreetSearchRequest.copyOf(finalState.getRequest())
       .withStartTime(restartTime)
       .build();
-    var segment = Segment.of(other);
     var startState = new StateEditor(arriveBy ? segment.to() : segment.from(), request).makeState();
     var edgesInSearchOrder = arriveBy ? segment.edges().reversed() : segment.edges();
     return EdgeTraverser.traverseEdges(startState, edgesInSearchOrder).map(
@@ -137,19 +150,10 @@ public final class DefaultVertexArrival implements VertexArrival {
     return new DefaultStreetPath(states, edges);
   }
 
+  /// The edges of the path, found by walking the back-state chain once without reversing it.
   @Override
-  public StreetPath withoutStates() {
-    var segment = segment();
-    return new DefaultStreetPath(
-      segment.from(),
-      segment.to(),
-      segment.edges(),
-      startTime(),
-      endTime(),
-      finalState.getWeight(),
-      duration(),
-      traversalDistance()
-    );
+  public SerializableStreetPath toSerializable() {
+    return new DefaultSerializableStreetPath(segment().edges());
   }
 
   /// Two arrivals are equal if they wrap the same final state of a search.
@@ -205,6 +209,13 @@ public final class DefaultVertexArrival implements VertexArrival {
         case DefaultVertexArrival other -> other.segment();
         default -> throw new IllegalArgumentException("A search can't continue along " + arrival);
       };
+    }
+
+    static Segment of(SerializableStreetPath path) {
+      if (path instanceof DefaultSerializableStreetPath p && !p.isEmpty()) {
+        return new Segment(p.fromVertex(), p.toVertex(), p.edges());
+      }
+      throw new IllegalArgumentException("A search can't continue along " + path);
     }
   }
 }

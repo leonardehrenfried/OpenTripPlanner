@@ -3,8 +3,7 @@ package org.opentripplanner.routing.via.model;
 import org.opentripplanner.raptor.api.model.RaptorValueType;
 import org.opentripplanner.raptor.spi.RaptorTransfer;
 import org.opentripplanner.routing.cost.CostLimit;
-import org.opentripplanner.street.api.path.StreetPath;
-import org.opentripplanner.street.api.path.VertexArrival;
+import org.opentripplanner.street.api.path.SerializableStreetPath;
 import org.opentripplanner.street.geometry.WgsCoordinate;
 import org.opentripplanner.utils.time.DurationUtils;
 
@@ -22,8 +21,8 @@ public class ViaCoordinateTransfer implements RaptorTransfer {
   private final WgsCoordinate coordinate;
   private final int fromStopIndex;
   private final int toStopIndex;
-  private final VertexArrival fromPath;
-  private final VertexArrival toPath;
+  private final SerializableStreetPath fromPath;
+  private final SerializableStreetPath toPath;
   private final int durationInSeconds;
   private final int raptorCost;
 
@@ -44,8 +43,8 @@ public class ViaCoordinateTransfer implements RaptorTransfer {
     WgsCoordinate coordinate,
     int fromStopIndex,
     int toStopIndex,
-    VertexArrival fromPath,
-    VertexArrival toPath,
+    SerializableStreetPath fromPath,
+    SerializableStreetPath toPath,
     int durationInSeconds,
     double generalizedCostInSeconds
   ) {
@@ -67,19 +66,17 @@ public class ViaCoordinateTransfer implements RaptorTransfer {
   }
 
   /**
-   * The street path from the from-stop to the via coordinate. It is built on every call, which may
-   * be expensive, so only call it when mapping an itinerary.
+   * The street path from the from-stop to the via coordinate, without the states of the search.
    */
-  public StreetPath fromPath() {
-    return fromPath.toPath();
+  public SerializableStreetPath fromPath() {
+    return fromPath;
   }
 
   /**
-   * The street path from the via coordinate to the to-stop. It is built on every call, which may be
-   * expensive, so only call it when mapping an itinerary.
+   * The street path from the via coordinate to the to-stop, without the states of the search.
    */
-  public StreetPath toPath() {
-    return toPath.toPath();
+  public SerializableStreetPath toPath() {
+    return toPath;
   }
 
   @Override

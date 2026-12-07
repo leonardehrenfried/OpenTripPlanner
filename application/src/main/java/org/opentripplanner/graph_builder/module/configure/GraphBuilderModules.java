@@ -53,6 +53,7 @@ import org.opentripplanner.service.shape.dataimport.ShapeDataImport;
 import org.opentripplanner.service.vehicleparking.VehicleParkingRepository;
 import org.opentripplanner.standalone.config.BuildConfig;
 import org.opentripplanner.street.StreetRepository;
+import org.opentripplanner.street.api.path.SerializableStreetPath;
 import org.opentripplanner.street.graph.Graph;
 import org.opentripplanner.street.linking.VertexLinker;
 import org.opentripplanner.street.service.osminfo.OsmInfoGraphBuildRepository;
@@ -64,7 +65,6 @@ import org.opentripplanner.transfer.dataimport.RegularTransitTransferGenerator;
 import org.opentripplanner.transfer.dataimport.StopsAllowedForModes;
 import org.opentripplanner.transfer.dataimport.StopsVisitedByPatterns;
 import org.opentripplanner.transfer.regular.TransferRepository;
-import org.opentripplanner.transfer.regular.model.StreetTransferPath;
 import org.opentripplanner.transit.dataimport.TimetableDataImport;
 import org.opentripplanner.transit.model.framework.Deduplicator;
 import org.opentripplanner.transit.service.TransitRepository;
@@ -362,7 +362,7 @@ public class GraphBuilderModules {
     TransitRepository transitRepository,
     StopsVisitedByPatterns stopsVisitedByPatterns,
     StopsAllowedForModes stopsAllowedForModes,
-    RegularTransferBuildRepository<StreetTransferPath> regularTransferBuildRepository,
+    RegularTransferBuildRepository<SerializableStreetPath> regularTransferBuildRepository,
     @Nullable FlexIndex flexIndex
   ) {
     // The generator is created when the transfers are generated, after the transit data import

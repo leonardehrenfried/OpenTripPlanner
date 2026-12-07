@@ -29,6 +29,7 @@ import org.opentripplanner.standalone.config.ConfigModel;
 import org.opentripplanner.standalone.config.configure.DeduplicatorServiceModule;
 import org.opentripplanner.standalone.config.configure.LoadConfigModule;
 import org.opentripplanner.street.StreetRepository;
+import org.opentripplanner.street.api.path.SerializableStreetPath;
 import org.opentripplanner.street.configure.StreetRepositoryModule;
 import org.opentripplanner.street.graph.Graph;
 import org.opentripplanner.street.service.osminfo.OsmInfoGraphBuildRepository;
@@ -38,7 +39,6 @@ import org.opentripplanner.street.service.streetdetails.configure.StreetDetailsR
 import org.opentripplanner.transfer.configure.RegularTransferBuildRepositoryModule;
 import org.opentripplanner.transfer.regular.TransferRepository;
 import org.opentripplanner.transfer.regular.configure.TransferRepositoryModule;
-import org.opentripplanner.transfer.regular.model.StreetTransferPath;
 import org.opentripplanner.transit.configure.TimetableDataImportModule;
 import org.opentripplanner.transit.dataimport.TimetableDataImport;
 import org.opentripplanner.transit.service.TransitRepository;
@@ -98,7 +98,7 @@ public interface LoadApplicationFactory {
   TransferRepository emptyTransferRepository();
 
   @Singleton
-  RegularTransferBuildRepository<StreetTransferPath> emptyRegularTransferBuildRepository();
+  RegularTransferBuildRepository<SerializableStreetPath> emptyRegularTransferBuildRepository();
 
   @Singleton
   WorldEnvelopeRepository emptyWorldEnvelopeRepository();

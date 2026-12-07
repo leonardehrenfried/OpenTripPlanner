@@ -4,7 +4,7 @@ import java.io.Serializable;
 import java.util.EnumSet;
 import java.util.Objects;
 import org.locationtech.jts.geom.LineString;
-import org.opentripplanner.street.api.path.StreetPath;
+import org.opentripplanner.street.api.path.SerializableStreetPath;
 import org.opentripplanner.street.model.StreetMode;
 import org.opentripplanner.transfer.constrained.model.ConstrainedTransfer;
 import org.opentripplanner.transit.model.site.StopLocation;
@@ -21,12 +21,12 @@ import org.opentripplanner.utils.tostring.ToStringBuilder;
  * routing, also to and from area and group stops, and by the APIs and the debug layers. Since a
  * transfer is found for several modes, it holds its stops and the set of modes it is valid for.
  * <p>
- * The regular transfers used by Raptor are stored as {@link StreetTransferPath}s, which hold the
- * same street path. They are keyed by stop and mode in their repository, so they do not repeat the
- * from-stop and the modes.
+ * The regular transfers used by Raptor are stored as {@link SerializableStreetPath}s, the same type
+ * of street path. They are keyed by stop and mode in their repository, so they do not repeat the
+ * stops and the modes.
  * <p>
  * <pre>
- * TODO: This type and {@link StreetTransferPath} will be unified. The plan is to move the flex
+ * TODO: This type and the regular transfers will be unified. The plan is to move the flex
  *       transfers to the regular-transfer pipeline, so this type, the FlexTransferGenerator and
  *       the TransferRepository can be removed. Before that, flex needs transfers to and from area
  *       and group stops in that pipeline.
@@ -41,10 +41,10 @@ public class PathTransfer implements Serializable {
   private final double distanceMeters;
 
   /**
-   * The street path of the transfer, or {@link StreetPath#EMPTY} if the transfer has no path, like
-   * a straight-line transfer.
+   * The street path of the transfer, a straight line if the transfer has no path through the
+   * street network.
    */
-  private final StreetPath path;
+  private final SerializableStreetPath path;
 
   private final EnumSet<StreetMode> modes;
 
@@ -52,7 +52,7 @@ public class PathTransfer implements Serializable {
     StopLocation from,
     StopLocation to,
     double distanceMeters,
-    StreetPath path,
+    SerializableStreetPath path,
     EnumSet<StreetMode> modes
   ) {
     this.from = from;
@@ -66,7 +66,7 @@ public class PathTransfer implements Serializable {
     return distanceMeters;
   }
 
-  public StreetPath getPath() {
+  public SerializableStreetPath getPath() {
     return path;
   }
 

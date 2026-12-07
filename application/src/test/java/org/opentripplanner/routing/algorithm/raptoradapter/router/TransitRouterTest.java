@@ -9,8 +9,8 @@ import org.opentripplanner.model.GenericLocation;
 import org.opentripplanner.routing.api.request.RequestModes;
 import org.opentripplanner.routing.api.request.RouteRequest;
 import org.opentripplanner.routing.framework.DebugTimingAggregator;
+import org.opentripplanner.street.api.path.SerializableStreetPath;
 import org.opentripplanner.street.model.StreetMode;
-import org.opentripplanner.transfer.regular.model.StreetTransferPath;
 import org.opentripplanner.transit.transfer.regular.RegularTransferRepositorySnapshot;
 import org.opentripplanner.transit.transfer.regular.api.RegularTransfersService;
 import org.opentripplanner.transit.transfer.regular.api.report.RegularTransferCacheMetrics;
@@ -62,11 +62,11 @@ class TransitRouterTest {
 
   /** Regular transfers that fail the test if they are used. */
   private static class FailingRegularTransfers
-    implements RegularTransferRepositorySnapshot<StreetTransferPath, RouteRequest>
+    implements RegularTransferRepositorySnapshot<SerializableStreetPath, RouteRequest>
   {
 
     @Override
-    public RegularTransfersService<StreetTransferPath> forRequest(RouteRequest request) {
+    public RegularTransfersService<SerializableStreetPath> forRequest(RouteRequest request) {
       return fail("The regular transfers of a request without transit are resolved");
     }
 

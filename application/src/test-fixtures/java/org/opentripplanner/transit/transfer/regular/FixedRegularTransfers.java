@@ -1,12 +1,12 @@
 package org.opentripplanner.transit.transfer.regular;
 
-import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 import org.opentripplanner.raptor.data.transfers.regular.RaptorRegularTransferService;
 import org.opentripplanner.routing.api.request.RouteRequest;
-import org.opentripplanner.transfer.regular.model.StreetTransferPath;
+import org.opentripplanner.street.api.path.SerializableStreetPath;
 import org.opentripplanner.transit.model.site.StopLocation;
 import org.opentripplanner.transit.transfer.regular.api.RegularTransfersService;
 import org.opentripplanner.transit.transfer.regular.api.report.RegularTransferCacheMetrics;
@@ -19,7 +19,7 @@ import org.opentripplanner.transit.transfer.regular.api.report.RegularTransferCa
  */
 public final class FixedRegularTransfers {
 
-  private final Map<Key, StreetTransferPath> paths = new HashMap<>();
+  private final Map<Key, SerializableStreetPath> paths = new HashMap<>();
 
   private FixedRegularTransfers() {}
 
@@ -28,14 +28,18 @@ public final class FixedRegularTransfers {
   }
 
   /** Add the path of the transfer from {@code from} to {@code to}. */
-  public FixedRegularTransfers add(StopLocation from, StopLocation to, StreetTransferPath path) {
+  public FixedRegularTransfers add(
+    StopLocation from,
+    StopLocation to,
+    SerializableStreetPath path
+  ) {
     paths.put(new Key(from.getIndex(), to.getIndex()), path);
     return this;
   }
 
-  public RegularTransferRepositorySnapshot<StreetTransferPath, RouteRequest> snapshot() {
+  public RegularTransferRepositorySnapshot<SerializableStreetPath, RouteRequest> snapshot() {
     var paths = Map.copyOf(this.paths);
-    var transfers = new RegularTransfersService<StreetTransferPath>() {
+    var transfers = new RegularTransfersService<SerializableStreetPath>() {
       @Override
       public RaptorRegularTransferService raptorTransfers() {
         return NoRegularTransfers.service();
@@ -43,25 +47,24 @@ public final class FixedRegularTransfers {
 
       @Nullable
       @Override
-      public StreetTransferPath findPath(int fromStop, int toStop) {
+      public SerializableStreetPath findPath(int fromStop, int toStop) {
         return paths.get(new Key(fromStop, toStop));
       }
 
       @Override
-      public Collection<StreetTransferPath> findPathsFrom(int fromStop) {
+      public Map<Integer, SerializableStreetPath> findPathsFrom(int fromStop) {
         return paths
           .entrySet()
           .stream()
           .filter(e -> e.getKey().fromStop() == fromStop)
-          .map(Map.Entry::getValue)
-          .toList();
+          .collect(Collectors.toUnmodifiableMap(e -> e.getKey().toStop(), Map.Entry::getValue));
       }
     };
     var noTransfers = NoRegularTransfers.snapshot();
 
     return new RegularTransferRepositorySnapshot<>() {
       @Override
-      public RegularTransfersService<StreetTransferPath> forRequest(RouteRequest request) {
+      public RegularTransfersService<SerializableStreetPath> forRequest(RouteRequest request) {
         return transfers;
       }
 

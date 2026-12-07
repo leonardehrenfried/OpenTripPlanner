@@ -2,26 +2,22 @@ package org.opentripplanner.street.path;
 
 import static org.opentripplanner.street.path.ElevationProfileEncoder.encodeElevationProfileWithNaN;
 
-import java.io.Serializable;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
-import org.jspecify.annotations.Nullable;
 import org.locationtech.jts.geom.LineString;
 import org.locationtech.jts.geom.impl.PackedCoordinateSequence;
 import org.opentripplanner.core.model.basic.Cost;
 import org.opentripplanner.street.api.path.ElevationChange;
+import org.opentripplanner.street.api.path.SerializableStreetPath;
 import org.opentripplanner.street.api.path.StreetLeg;
 import org.opentripplanner.street.api.path.StreetPath;
-import org.opentripplanner.street.api.request.StreetSearchRequest;
 import org.opentripplanner.street.geometry.GeometryUtils;
 import org.opentripplanner.street.model.edge.Edge;
 import org.opentripplanner.street.model.edge.StreetEdge;
 import org.opentripplanner.street.model.elevation.ElevationProfile;
 import org.opentripplanner.street.model.vertex.Vertex;
-import org.opentripplanner.street.search.state.EdgeTraverser;
 import org.opentripplanner.street.search.state.State;
 import org.opentripplanner.street.service.streetdetails.StreetDetailsService;
 
@@ -30,26 +26,17 @@ import org.opentripplanner.street.service.streetdetails.StreetDetailsService;
 /// The path is always chronological: the states of an arriveBy search are reversed before the path
 /// is created, see [DefaultVertexArrival#toPath()].
 ///
-/// A path may have no states, see [#withoutStates()], for example when it is stored in the graph as
-/// part of a transfer. The states are also not serialized. A path without states only offers what
-/// can be computed from the edges. Use [#reTraverse(StreetSearchRequest)] to get a complete path
-/// for a specific request.
-public final class DefaultStreetPath implements StreetPath, Serializable {
+/// The path holds the states of the search and is not serializable. Use [#toSerializable()] to
+/// store it, for example as part of a transfer.
+public final class DefaultStreetPath implements StreetPath {
 
-  private static final String NO_STATES_MESSAGE =
-    "The path has no states, it was stored or deserialized. Use reTraverse() to create them.";
+  /// The start and end time of the path with millisecond precision.
+  private final Instant startTime;
 
-  /// The start and end time of the path with millisecond precision. Null if the path was
-  /// deserialized.
-  @Nullable
-  private final transient Instant startTime;
+  private final Instant endTime;
 
-  @Nullable
-  private final transient Instant endTime;
-
-  /// The states in chronological order, or null if the path has no states.
-  @Nullable
-  private final transient List<State> states;
+  /// The states in chronological order.
+  private final List<State> states;
 
   /// The edges in chronological order.
   private final List<Edge> edges;
@@ -77,42 +64,6 @@ public final class DefaultStreetPath implements StreetPath, Serializable {
     this.traversalDistance = last.getTraversalDistanceMeters() - first.getTraversalDistanceMeters();
   }
 
-  /// Copy the given path without its states.
-  private DefaultStreetPath(DefaultStreetPath other) {
-    this(
-      other.fromVertex,
-      other.toVertex,
-      other.edges,
-      other.startTime,
-      other.endTime,
-      other.generalizedCost,
-      other.duration,
-      other.traversalDistance
-    );
-  }
-
-  /// Create a chronological path without states, from what is known about a street search.
-  DefaultStreetPath(
-    Vertex fromVertex,
-    Vertex toVertex,
-    List<Edge> edges,
-    Instant startTime,
-    Instant endTime,
-    double generalizedCost,
-    Duration duration,
-    double traversalDistance
-  ) {
-    this.states = null;
-    this.fromVertex = fromVertex;
-    this.toVertex = toVertex;
-    this.edges = edges;
-    this.startTime = startTime;
-    this.endTime = endTime;
-    this.generalizedCost = generalizedCost;
-    this.duration = duration;
-    this.traversalDistance = traversalDistance;
-  }
-
   private static void validate(List<State> states, List<Edge> edges) {
     if (states.isEmpty()) {
       throw new IllegalArgumentException("A path needs at least one state");
@@ -136,12 +87,12 @@ public final class DefaultStreetPath implements StreetPath, Serializable {
 
   @Override
   public Instant startTime() {
-    return requireTime(startTime);
+    return startTime;
   }
 
   @Override
   public Instant endTime() {
-    return requireTime(endTime);
+    return endTime;
   }
 
   @Override
@@ -168,13 +119,8 @@ public final class DefaultStreetPath implements StreetPath, Serializable {
   }
 
   @Override
-  public Optional<StreetPath> reTraverse(StreetSearchRequest request) {
-    return EdgeTraverser.createPath(fromVertex, edges, request);
-  }
-
-  @Override
-  public StreetPath withoutStates() {
-    return states == null ? this : new DefaultStreetPath(this);
+  public SerializableStreetPath toSerializable() {
+    return new DefaultSerializableStreetPath(edges);
   }
 
   @Override
@@ -241,9 +187,6 @@ public final class DefaultStreetPath implements StreetPath, Serializable {
   /// Get all the states of this path in chronological order
   @Deprecated
   public List<State> states() {
-    if (states == null) {
-      throw new IllegalStateException(NO_STATES_MESSAGE);
-    }
     return states;
   }
 
@@ -317,12 +260,5 @@ public final class DefaultStreetPath implements StreetPath, Serializable {
 
   private static Instant timeOf(State state) {
     return Instant.ofEpochMilli(state.getTimeMilliseconds());
-  }
-
-  private static Instant requireTime(@Nullable Instant time) {
-    if (time == null) {
-      throw new IllegalStateException(NO_STATES_MESSAGE);
-    }
-    return time;
   }
 }

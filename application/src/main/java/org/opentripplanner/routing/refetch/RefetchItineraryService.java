@@ -25,6 +25,7 @@ import org.opentripplanner.routing.linking.LinkingContextFactory;
 import org.opentripplanner.routing.linking.internal.VertexCreationService;
 import org.opentripplanner.routing.services.TransitAlertService;
 import org.opentripplanner.service.shape.ShapeService;
+import org.opentripplanner.street.api.path.SerializableStreetPath;
 import org.opentripplanner.street.api.path.StreetPath;
 import org.opentripplanner.street.api.request.StreetSearchRequest;
 import org.opentripplanner.street.graph.Graph;
@@ -39,7 +40,6 @@ import org.opentripplanner.street.service.streetdetails.StreetDetailsService;
 import org.opentripplanner.streetadapter.StreetSearchRequestMapper;
 import org.opentripplanner.transfer.constrained.ConstrainedTransferService;
 import org.opentripplanner.transfer.constrained.model.ConstrainedTransfer;
-import org.opentripplanner.transfer.regular.model.StreetTransferPath;
 import org.opentripplanner.transit.model.site.StopLocation;
 import org.opentripplanner.transit.service.TransitService;
 import org.opentripplanner.transit.service.TransitServiceResolver;
@@ -53,7 +53,7 @@ public class RefetchItineraryService {
   private final TransitAlertService transitAlertService;
   private final ConstrainedTransferService constrainedTransferService;
   private final RegularTransferRepositorySnapshot<
-    StreetTransferPath,
+    SerializableStreetPath,
     RouteRequest
   > regularTransfers;
   private final Graph graph;
@@ -66,7 +66,7 @@ public class RefetchItineraryService {
     TransitService transitService,
     ShapeService shapeService,
     TransitAlertService transitAlertService,
-    RegularTransferRepositorySnapshot<StreetTransferPath, RouteRequest> regularTransfers,
+    RegularTransferRepositorySnapshot<SerializableStreetPath, RouteRequest> regularTransfers,
     StreetDetailsService streetDetailsService,
     LinkingContextFactory linkingContextFactory,
     StreetLimitationParametersService streetLimitationParametersService
@@ -364,17 +364,17 @@ public class RefetchItineraryService {
   /// The transfer is read from the regular transfers of the request, the same path that the
   /// router uses for the itinerary.
   private Optional<List<Leg>> transfer(
-    RegularTransfersService<StreetTransferPath> transfers,
+    RegularTransfersService<SerializableStreetPath> transfers,
     StopLocation from,
     StopLocation to,
     StreetSearchRequest transferRequest
   ) {
     var transfer = transfers.findPath(from.getIndex(), to.getIndex());
-    if (transfer == null || transfer.path().isEmpty()) {
+    if (transfer == null || transfer.isEmpty()) {
       // We don't support straight line transfers currently.
       return Optional.empty();
     }
-    return transfer.path().reTraverse(transferRequest).map(this::streetPathToLegs);
+    return transfer.reTraverse(transferRequest).map(this::streetPathToLegs);
   }
 
   private List<Leg> streetPathToLegs(StreetPath path) {
