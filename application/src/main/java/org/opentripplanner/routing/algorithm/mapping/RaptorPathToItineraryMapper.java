@@ -40,6 +40,7 @@ import org.opentripplanner.routing.algorithm.transferoptimization.api.OptimizedP
 import org.opentripplanner.routing.api.request.RouteRequest;
 import org.opentripplanner.routing.via.model.ViaCoordinateTransfer;
 import org.opentripplanner.service.shape.ShapeService;
+import org.opentripplanner.street.api.path.SerializableStreetPath;
 import org.opentripplanner.street.api.path.StreetPath;
 import org.opentripplanner.street.api.request.StreetSearchRequest;
 import org.opentripplanner.street.geometry.GeometryUtils;
@@ -49,7 +50,6 @@ import org.opentripplanner.street.search.TraverseMode;
 import org.opentripplanner.street.service.streetdetails.StreetDetailsService;
 import org.opentripplanner.streetadapter.StreetSearchRequestMapper;
 import org.opentripplanner.transfer.constrained.model.ConstrainedTransfer;
-import org.opentripplanner.transfer.regular.model.StreetTransferPath;
 import org.opentripplanner.transit.model.timetable.TripIdAndServiceDate;
 import org.opentripplanner.transit.model.timetable.TripOnServiceDate;
 import org.opentripplanner.transit.service.TransitService;
@@ -67,7 +67,7 @@ public class RaptorPathToItineraryMapper<T extends TripSchedule> {
 
   private final RaptorTransitData raptorTransitData;
 
-  private final RegularTransfersService<StreetTransferPath> regularTransfers;
+  private final RegularTransfersService<SerializableStreetPath> regularTransfers;
 
   private final RouteRequest request;
   private final StreetSearchRequest transferStreetRequest;
@@ -99,7 +99,7 @@ public class RaptorPathToItineraryMapper<T extends TripSchedule> {
     ShapeService shapeService,
     StreetDetailsService streetDetailsService,
     RaptorTransitData raptorTransitData,
-    RegularTransfersService<StreetTransferPath> regularTransfers,
+    RegularTransfersService<SerializableStreetPath> regularTransfers,
     ZonedDateTime transitSearchTimeZero,
     RouteRequest request,
     @Nullable TaxiService taxiService
@@ -386,7 +386,7 @@ public class RaptorPathToItineraryMapper<T extends TripSchedule> {
    * request's.
    */
   @Nullable
-  private StreetTransferPath findRegularTransferPath(int fromStop, int toStop) {
+  private SerializableStreetPath findRegularTransferPath(int fromStop, int toStop) {
     return regularTransfers.findPath(fromStop, toStop);
   }
 
@@ -418,12 +418,11 @@ public class RaptorPathToItineraryMapper<T extends TripSchedule> {
    */
   private List<Leg> mapTransferLeg(
     PathLeg<T> pathLeg,
-    StreetTransferPath transfer,
+    SerializableStreetPath path,
     TraverseMode transferMode,
     Place from,
     Place to
   ) {
-    var path = transfer.path();
     if (path.isEmpty()) {
       return List.of(
         StreetLeg.of()
@@ -432,7 +431,7 @@ public class RaptorPathToItineraryMapper<T extends TripSchedule> {
           .withEndTime(createZonedDateTime(pathLeg.toTime()))
           .withFrom(from)
           .withTo(to)
-          .withDistanceMeters(transfer.distance())
+          .withDistanceMeters(path.distance())
           .withGeneralizedCost(toOtpDomainCost(pathLeg.c1()))
           .withGeometry(GeometryUtils.getGeometryFactory().createLineString())
           .withWalkSteps(List.of())
@@ -473,7 +472,7 @@ public class RaptorPathToItineraryMapper<T extends TripSchedule> {
    * Traverse the pre-computed path of a transfer again with the transfer request, starting at the
    * given time, and map it to legs.
    */
-  private List<Leg> mapTransferLegWithPath(int fromTime, StreetPath path) {
+  private List<Leg> mapTransferLegWithPath(int fromTime, SerializableStreetPath path) {
     var transferRequest = StreetSearchRequest.copyOf(transferStreetRequest)
       .withStartTime(createZonedDateTime(fromTime).toInstant())
       .build();

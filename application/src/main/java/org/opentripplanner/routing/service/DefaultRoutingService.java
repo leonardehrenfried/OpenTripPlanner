@@ -33,11 +33,11 @@ import org.opentripplanner.routing.services.TransitAlertService;
 import org.opentripplanner.routing.via.ViaCoordinateTransferFactory;
 import org.opentripplanner.service.shape.ShapeService;
 import org.opentripplanner.service.vehiclerental.VehicleRentalService;
+import org.opentripplanner.street.api.path.SerializableStreetPath;
 import org.opentripplanner.street.graph.Graph;
 import org.opentripplanner.street.service.StreetLimitationParametersService;
 import org.opentripplanner.street.service.streetdetails.StreetDetailsService;
 import org.opentripplanner.transfer.regular.FlexTransferService;
-import org.opentripplanner.transfer.regular.model.StreetTransferPath;
 import org.opentripplanner.transit.service.TransitService;
 import org.opentripplanner.transit.transfer.regular.RegularTransferRepositorySnapshot;
 import org.opentripplanner.utils.tostring.MultiLineToStringBuilder;
@@ -64,7 +64,7 @@ public class DefaultRoutingService implements RoutingService {
   private final StreetDetailsService streetDetailsService;
   private final FlexTransferService transferService;
   private final RegularTransferRepositorySnapshot<
-    StreetTransferPath,
+    SerializableStreetPath,
     RouteRequest
   > regularTransfers;
   private final FlexParameters flexParameters;
@@ -109,7 +109,7 @@ public class DefaultRoutingService implements RoutingService {
     VehicleRentalService vehicleRentalService,
     StreetDetailsService streetDetailsService,
     FlexTransferService transferService,
-    RegularTransferRepositorySnapshot<StreetTransferPath, RouteRequest> regularTransfers,
+    RegularTransferRepositorySnapshot<SerializableStreetPath, RouteRequest> regularTransfers,
     TransitAlertService transitAlertService,
     FlexParameters flexParameters,
     List<RideHailingService> rideHailingServices,

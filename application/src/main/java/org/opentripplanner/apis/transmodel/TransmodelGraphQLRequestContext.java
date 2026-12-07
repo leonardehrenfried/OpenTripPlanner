@@ -11,10 +11,10 @@ import org.opentripplanner.routing.services.TransitAlertService;
 import org.opentripplanner.service.shape.ShapeService;
 import org.opentripplanner.service.vehicleparking.VehicleParkingService;
 import org.opentripplanner.service.vehiclerental.VehicleRentalService;
+import org.opentripplanner.street.api.path.SerializableStreetPath;
 import org.opentripplanner.street.graph.Graph;
 import org.opentripplanner.street.service.StreetLimitationParametersService;
 import org.opentripplanner.street.service.streetdetails.StreetDetailsService;
-import org.opentripplanner.transfer.regular.model.StreetTransferPath;
 import org.opentripplanner.transit.service.TransitService;
 import org.opentripplanner.transit.transfer.regular.RegularTransferRepositorySnapshot;
 import org.opentripplanner.utils.lang.Sandbox;
@@ -51,7 +51,7 @@ public interface TransmodelGraphQLRequestContext {
   Graph graph();
 
   /** The regular transfers of the snapshot of this request. */
-  RegularTransferRepositorySnapshot<StreetTransferPath, RouteRequest> regularTransfers();
+  RegularTransferRepositorySnapshot<SerializableStreetPath, RouteRequest> regularTransfers();
 
   StreetDetailsService streetDetailsService();
 

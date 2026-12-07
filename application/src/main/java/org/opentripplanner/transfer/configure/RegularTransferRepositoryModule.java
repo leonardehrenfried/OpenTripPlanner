@@ -9,8 +9,8 @@ import org.opentripplanner.core.model.transaction.RepositoryRegistry;
 import org.opentripplanner.framework.application.OTPFeature;
 import org.opentripplanner.routing.api.request.RouteRequest;
 import org.opentripplanner.standalone.config.RouterConfig;
+import org.opentripplanner.street.api.path.SerializableStreetPath;
 import org.opentripplanner.street.graph.Graph;
-import org.opentripplanner.transfer.regular.model.StreetTransferPath;
 import org.opentripplanner.transit.service.TransitRepository;
 import org.opentripplanner.transit.transfer.regular.RegularTransferBuildRepository;
 import org.opentripplanner.transit.transfer.regular.RegularTransferRepository;
@@ -44,11 +44,11 @@ public class RegularTransferRepositoryModule {
   @Provides
   @Singleton
   public static RepositoryHandle<
-    RegularTransferRepositorySnapshot<StreetTransferPath, RouteRequest>,
-    RegularTransferRepository<StreetTransferPath>
+    RegularTransferRepositorySnapshot<SerializableStreetPath, RouteRequest>,
+    RegularTransferRepository<SerializableStreetPath>
   > regularTransferRepositoryHandle(
     @TransitDomain RepositoryRegistry repositoryRegistry,
-    RegularTransferBuildRepository<StreetTransferPath> buildRepository,
+    RegularTransferBuildRepository<SerializableStreetPath> buildRepository,
     TransferParameters<RouteRequest> transferParameters,
     RouterConfig routerConfig,
     Graph graph,
@@ -80,8 +80,8 @@ public class RegularTransferRepositoryModule {
   public static RegularTransferCacheMetrics regularTransferCacheMetrics(
     @TransitDomain RepositoryRegistry repositoryRegistry,
     RepositoryHandle<
-      RegularTransferRepositorySnapshot<StreetTransferPath, RouteRequest>,
-      RegularTransferRepository<StreetTransferPath>
+      RegularTransferRepositorySnapshot<SerializableStreetPath, RouteRequest>,
+      RegularTransferRepository<SerializableStreetPath>
     > regularTransferRepositoryHandle
   ) {
     return regularTransferRepositoryHandle

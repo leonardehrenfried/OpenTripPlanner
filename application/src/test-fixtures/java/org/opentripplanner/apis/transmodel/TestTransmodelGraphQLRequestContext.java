@@ -14,10 +14,10 @@ import org.opentripplanner.routing.services.TransitAlertService;
 import org.opentripplanner.service.shape.ShapeService;
 import org.opentripplanner.service.vehicleparking.VehicleParkingService;
 import org.opentripplanner.service.vehiclerental.VehicleRentalService;
+import org.opentripplanner.street.api.path.SerializableStreetPath;
 import org.opentripplanner.street.graph.Graph;
 import org.opentripplanner.street.service.StreetLimitationParametersService;
 import org.opentripplanner.street.service.streetdetails.StreetDetailsService;
-import org.opentripplanner.transfer.regular.model.StreetTransferPath;
 import org.opentripplanner.transit.service.TransitService;
 import org.opentripplanner.transit.transfer.regular.RegularTransferRepositorySnapshot;
 
@@ -37,7 +37,7 @@ public class TestTransmodelGraphQLRequestContext implements TransmodelGraphQLReq
   private final VehicleParkingService vehicleParkingService;
   private final Graph graph;
   private final RegularTransferRepositorySnapshot<
-    StreetTransferPath,
+    SerializableStreetPath,
     RouteRequest
   > regularTransfers;
   private final StreetDetailsService streetDetailsService;
@@ -54,7 +54,7 @@ public class TestTransmodelGraphQLRequestContext implements TransmodelGraphQLReq
     VehicleRentalService vehicleRentalService,
     VehicleParkingService vehicleParkingService,
     Graph graph,
-    RegularTransferRepositorySnapshot<StreetTransferPath, RouteRequest> regularTransfers,
+    RegularTransferRepositorySnapshot<SerializableStreetPath, RouteRequest> regularTransfers,
     StreetDetailsService streetDetailsService,
     LinkingContextFactory linkingContextFactory,
     StreetLimitationParametersService streetLimitationParametersService
@@ -122,7 +122,10 @@ public class TestTransmodelGraphQLRequestContext implements TransmodelGraphQLReq
   }
 
   @Override
-  public RegularTransferRepositorySnapshot<StreetTransferPath, RouteRequest> regularTransfers() {
+  public RegularTransferRepositorySnapshot<
+    SerializableStreetPath,
+    RouteRequest
+  > regularTransfers() {
     return regularTransfers;
   }
 

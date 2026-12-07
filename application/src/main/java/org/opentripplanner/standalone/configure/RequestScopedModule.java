@@ -49,11 +49,11 @@ import org.opentripplanner.standalone.api.HttpRequestScoped;
 import org.opentripplanner.standalone.config.RouterConfig;
 import org.opentripplanner.standalone.config.routerconfig.TransitRoutingConfig;
 import org.opentripplanner.standalone.config.routerconfig.VectorTileConfig;
+import org.opentripplanner.street.api.path.SerializableStreetPath;
 import org.opentripplanner.street.graph.Graph;
 import org.opentripplanner.street.service.StreetLimitationParametersService;
 import org.opentripplanner.street.service.streetdetails.StreetDetailsService;
 import org.opentripplanner.transfer.regular.FlexTransferService;
-import org.opentripplanner.transfer.regular.model.StreetTransferPath;
 import org.opentripplanner.transit.repository.TimetableRepository;
 import org.opentripplanner.transit.repository.TimetableRepositorySnapshot;
 import org.opentripplanner.transit.service.DefaultTransitService;
@@ -112,10 +112,10 @@ public class RequestScopedModule {
    */
   @Provides
   @HttpRequestScoped
-  static RegularTransferRepositorySnapshot<StreetTransferPath, RouteRequest> regularTransfers(
+  static RegularTransferRepositorySnapshot<SerializableStreetPath, RouteRequest> regularTransfers(
     RepositoryHandle<
-      RegularTransferRepositorySnapshot<StreetTransferPath, RouteRequest>,
-      RegularTransferRepository<StreetTransferPath>
+      RegularTransferRepositorySnapshot<SerializableStreetPath, RouteRequest>,
+      RegularTransferRepository<SerializableStreetPath>
     > regularTransferRepositoryHandle,
     TransactionScope transactionScope
   ) {
@@ -126,7 +126,7 @@ public class RequestScopedModule {
   @Provides
   @HttpRequestScoped
   static RegularTransferCacheReport regularTransferCacheReport(
-    RegularTransferRepositorySnapshot<StreetTransferPath, RouteRequest> regularTransfers
+    RegularTransferRepositorySnapshot<SerializableStreetPath, RouteRequest> regularTransfers
   ) {
     return regularTransfers.cacheReport();
   }
@@ -157,7 +157,7 @@ public class RequestScopedModule {
     TransitService transitService,
     ShapeService shapeService,
     TransitAlertService transitAlertService,
-    RegularTransferRepositorySnapshot<StreetTransferPath, RouteRequest> regularTransfers,
+    RegularTransferRepositorySnapshot<SerializableStreetPath, RouteRequest> regularTransfers,
     StreetDetailsService streetDetailsService,
     LinkingContextFactory linkingContextFactory,
     StreetLimitationParametersService streetLimitationParametersService
@@ -237,7 +237,7 @@ public class RequestScopedModule {
     VehicleRentalService vehicleRentalService,
     StreetDetailsService streetDetailsService,
     FlexTransferService transferService,
-    RegularTransferRepositorySnapshot<StreetTransferPath, RouteRequest> regularTransfers,
+    RegularTransferRepositorySnapshot<SerializableStreetPath, RouteRequest> regularTransfers,
     FlexParameters flexParameters,
     List<RideHailingService> rideHailingServices,
     @Nullable DataOverlayParameterBindings dataOverlayParameterBindings,

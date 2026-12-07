@@ -33,6 +33,7 @@ import org.opentripplanner.service.worldenvelope.WorldEnvelopeRepository;
 import org.opentripplanner.standalone.config.BuildConfig;
 import org.opentripplanner.standalone.config.RouterConfig;
 import org.opentripplanner.street.StreetRepository;
+import org.opentripplanner.street.api.path.SerializableStreetPath;
 import org.opentripplanner.street.geometry.CompactElevationProfile;
 import org.opentripplanner.street.graph.Graph;
 import org.opentripplanner.street.model.edge.Edge;
@@ -40,7 +41,6 @@ import org.opentripplanner.street.model.vertex.Vertex;
 import org.opentripplanner.street.service.osminfo.OsmInfoGraphBuildRepository;
 import org.opentripplanner.street.service.streetdetails.StreetDetailsRepository;
 import org.opentripplanner.transfer.regular.TransferRepository;
-import org.opentripplanner.transfer.regular.model.StreetTransferPath;
 import org.opentripplanner.transit.dataimport.TimetableDataImport;
 import org.opentripplanner.transit.model.basic.SubMode;
 import org.opentripplanner.transit.model.network.RoutingTripPattern;
@@ -77,7 +77,7 @@ public class SerializedGraphObject implements Serializable {
   public final TimetableDataImport timetableDataImport;
   public final ShapeDataImport shapeDataImport;
   public final TransferRepository transferRepository;
-  public final RegularTransferBuildRepository<StreetTransferPath> regularTransferBuildRepository;
+  public final RegularTransferBuildRepository<SerializableStreetPath> regularTransferBuildRepository;
   public final WorldEnvelopeRepository worldEnvelopeRepository;
   private final Collection<Edge> edges;
 
@@ -115,7 +115,7 @@ public class SerializedGraphObject implements Serializable {
     TimetableDataImport timetableDataImport,
     ShapeDataImport shapeDataImport,
     TransferRepository transferRepository,
-    RegularTransferBuildRepository<StreetTransferPath> regularTransferBuildRepository,
+    RegularTransferBuildRepository<SerializableStreetPath> regularTransferBuildRepository,
     WorldEnvelopeRepository worldEnvelopeRepository,
     VehicleParkingRepository parkingRepository,
     BuildConfig buildConfig,

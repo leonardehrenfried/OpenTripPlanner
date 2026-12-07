@@ -13,6 +13,7 @@ import org.opentripplanner.ext.flex.flexpathcalculator.FlexPathCalculator;
 import org.opentripplanner.ext.flex.path.FlexStreetPath;
 import org.opentripplanner.ext.flex.trip.FlexTrip;
 import org.opentripplanner.place.api.NearbyStop;
+import org.opentripplanner.street.api.path.SerializableStreetPath;
 import org.opentripplanner.street.api.path.StreetPath;
 import org.opentripplanner.street.api.path.VertexArrival;
 import org.opentripplanner.street.model.vertex.Vertex;
@@ -151,7 +152,7 @@ abstract class AbstractFlexTemplate {
   /**
    * Get the {@Link Vertex} where the flex ride ends/begins for the access/egress.
    */
-  protected abstract Vertex getFlexVertex(StreetPath transferPath);
+  protected abstract Vertex getFlexVertex(SerializableStreetPath transferPath);
 
   /**
    * Break down the time spent on flex ride/path in access, trip and egress.
@@ -193,7 +194,7 @@ abstract class AbstractFlexTemplate {
 
   @Nullable
   private FlexAccessEgress createFlexAccessEgress(
-    @Nullable StreetPath transferPath,
+    @Nullable SerializableStreetPath transferPath,
     Vertex flexVertex,
     RegularStop stop
   ) {

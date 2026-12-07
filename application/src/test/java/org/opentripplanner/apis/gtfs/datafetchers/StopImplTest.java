@@ -16,13 +16,11 @@ import org.opentripplanner.apis.support.graphql.DataFetchingSupport;
 import org.opentripplanner.core.model.id.FeedScopedId;
 import org.opentripplanner.place.api.NearbyStop;
 import org.opentripplanner.routing.api.request.RouteRequest;
-import org.opentripplanner.street.api.path.StreetPath;
+import org.opentripplanner.street.api.path.SerializableStreetPath;
 import org.opentripplanner.street.model.StreetMode;
 import org.opentripplanner.transfer.regular.FlexTransferService;
 import org.opentripplanner.transfer.regular.TransferServiceTestFactory;
 import org.opentripplanner.transfer.regular.model.PathTransfer;
-import org.opentripplanner.transfer.regular.model.StreetTransferPath;
-import org.opentripplanner.transfer.regular.model.StreetTransferPathForTest;
 import org.opentripplanner.transit.model.TransitTestEnvironment;
 import org.opentripplanner.transit.model.TransitTestEnvironmentBuilder;
 import org.opentripplanner.transit.model.site.AreaStop;
@@ -43,7 +41,7 @@ class StopImplTest {
   private final AreaStop AREA_2 = envBuilder.areaStop("Area2");
 
   private final RegularTransferRepositorySnapshot<
-    StreetTransferPath,
+    SerializableStreetPath,
     RouteRequest
   > regularTransfers = FixedRegularTransfers.of()
     .add(STOP_A, STOP_B, path(STOP_B, 100))
@@ -144,11 +142,17 @@ class StopImplTest {
   }
 
   private static PathTransfer flexTransfer(StopLocation from, StopLocation to, double distance) {
-    return new PathTransfer(from, to, distance, StreetPath.EMPTY, EnumSet.of(StreetMode.WALK));
+    return new PathTransfer(
+      from,
+      to,
+      distance,
+      SerializableStreetPath.straightLine(distance),
+      EnumSet.of(StreetMode.WALK)
+    );
   }
 
-  private static StreetTransferPath path(RegularStop to, double distance) {
-    return StreetTransferPathForTest.straightLine(to.getId(), distance);
+  private static SerializableStreetPath path(RegularStop to, double distance) {
+    return SerializableStreetPath.straightLine(distance);
   }
 
   private static List<FeedScopedId> toStopIds(Iterable<NearbyStop> transfers) {

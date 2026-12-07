@@ -4,15 +4,14 @@ import java.io.Serializable;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
-import java.util.Optional;
 import org.jspecify.annotations.Nullable;
 import org.locationtech.jts.geom.LineString;
 import org.opentripplanner.core.model.basic.Cost;
 import org.opentripplanner.street.api.path.ElevationChange;
+import org.opentripplanner.street.api.path.SerializableStreetPath;
 import org.opentripplanner.street.api.path.StreetLeg;
 import org.opentripplanner.street.api.path.StreetPath;
 import org.opentripplanner.street.api.path.VertexArrival;
-import org.opentripplanner.street.api.request.StreetSearchRequest;
 import org.opentripplanner.street.geometry.GeometryUtils;
 import org.opentripplanner.street.model.vertex.Vertex;
 import org.opentripplanner.street.service.streetdetails.StreetDetailsService;
@@ -33,7 +32,7 @@ public final class CompositeStreetPath implements StreetPath, Serializable {
 
   /// The parts may hold the states of a search, which are not serializable. They are transient
   /// because a composite path is built for a request and never stored: a stored path is always
-  /// created with [#withoutStates()], which a composite path does not support.
+  /// created with [#toSerializable()], which a composite path does not support.
   private final transient List<VertexArrival> parts;
   private final Duration duration;
 
@@ -106,12 +105,7 @@ public final class CompositeStreetPath implements StreetPath, Serializable {
   }
 
   @Override
-  public StreetPath withoutStates() {
-    throw new UnsupportedOperationException(NOT_SUPPORTED_MESSAGE);
-  }
-
-  @Override
-  public Optional<StreetPath> reTraverse(StreetSearchRequest request) {
+  public SerializableStreetPath toSerializable() {
     throw new UnsupportedOperationException(NOT_SUPPORTED_MESSAGE);
   }
 

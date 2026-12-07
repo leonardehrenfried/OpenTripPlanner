@@ -6,6 +6,7 @@ import java.util.Objects;
 import org.jspecify.annotations.Nullable;
 import org.opentripplanner.core.model.basic.Cost;
 import org.opentripplanner.core.model.id.FeedScopedId;
+import org.opentripplanner.street.api.path.SerializableStreetPath;
 import org.opentripplanner.street.api.path.StreetPath;
 import org.opentripplanner.street.api.path.VertexArrival;
 import org.opentripplanner.street.model.vertex.Vertex;
@@ -159,6 +160,14 @@ public class NearbyStop implements Comparable<NearbyStop> {
    */
   public VertexArrival arrival() {
     return arrival;
+  }
+
+  /**
+   * The path to the stop without the states of the search, to be stored, like in a transfer. It
+   * is a straight line of the distance of the stop if the stop was not found by a street search.
+   */
+  public SerializableStreetPath toSerializablePath() {
+    return hasPath() ? arrival.toSerializable() : SerializableStreetPath.straightLine(distance);
   }
 
   private boolean hasPath() {

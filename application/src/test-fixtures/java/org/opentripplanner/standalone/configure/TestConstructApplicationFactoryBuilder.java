@@ -13,11 +13,11 @@ import org.opentripplanner.service.vehicleparking.internal.DefaultVehicleParking
 import org.opentripplanner.service.worldenvelope.internal.DefaultWorldEnvelopeRepository;
 import org.opentripplanner.standalone.config.ConfigModel;
 import org.opentripplanner.standalone.config.OtpConfigLoader;
+import org.opentripplanner.street.api.path.SerializableStreetPath;
 import org.opentripplanner.street.graph.Graph;
 import org.opentripplanner.street.internal.DefaultStreetRepository;
 import org.opentripplanner.street.service.streetdetails.internal.DefaultStreetDetailsRepository;
 import org.opentripplanner.transfer.regular.TransferServiceTestFactory;
-import org.opentripplanner.transfer.regular.model.StreetTransferPath;
 import org.opentripplanner.transit.model.TransitTestEnvironment;
 import org.opentripplanner.transit.transfer.regular.RegularTransferBuildRepository;
 import org.opentripplanner.transit.transfer.regular.configure.RegularTransferFactory;
@@ -40,7 +40,7 @@ import tools.jackson.databind.JsonNode;
  */
 public final class TestConstructApplicationFactoryBuilder {
 
-  private RegularTransferBuildRepository<StreetTransferPath> regularTransferBuildRepository =
+  private RegularTransferBuildRepository<SerializableStreetPath> regularTransferBuildRepository =
     RegularTransferFactory.createBuildRepository();
 
   private TestConstructApplicationFactoryBuilder() {}
@@ -50,7 +50,7 @@ public final class TestConstructApplicationFactoryBuilder {
   }
 
   public TestConstructApplicationFactoryBuilder withRegularTransferBuildRepository(
-    RegularTransferBuildRepository<StreetTransferPath> regularTransferBuildRepository
+    RegularTransferBuildRepository<SerializableStreetPath> regularTransferBuildRepository
   ) {
     this.regularTransferBuildRepository = regularTransferBuildRepository;
     return this;

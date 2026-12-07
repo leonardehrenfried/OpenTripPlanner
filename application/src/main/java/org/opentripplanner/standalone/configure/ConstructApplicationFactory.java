@@ -69,6 +69,7 @@ import org.opentripplanner.standalone.config.configure.ConfigModule;
 import org.opentripplanner.standalone.config.configure.DeduplicatorServiceModule;
 import org.opentripplanner.standalone.server.MetricsLogging;
 import org.opentripplanner.street.StreetRepository;
+import org.opentripplanner.street.api.path.SerializableStreetPath;
 import org.opentripplanner.street.graph.Graph;
 import org.opentripplanner.street.linking.VertexLinker;
 import org.opentripplanner.street.service.StreetLimitationParametersServiceModule;
@@ -77,7 +78,6 @@ import org.opentripplanner.street.service.streetdetails.configure.StreetDetailsS
 import org.opentripplanner.transfer.configure.RegularTransferRepositoryModule;
 import org.opentripplanner.transfer.regular.TransferRepository;
 import org.opentripplanner.transfer.regular.configure.TransferServiceModule;
-import org.opentripplanner.transfer.regular.model.StreetTransferPath;
 import org.opentripplanner.transit.configure.StaticTransitService;
 import org.opentripplanner.transit.configure.TransitModule;
 import org.opentripplanner.transit.repository.ScheduledTimetableData;
@@ -140,11 +140,11 @@ public interface ConstructApplicationFactory {
   TransitRepository transitRepository();
 
   TransferRepository transferRepository();
-  RegularTransferBuildRepository<StreetTransferPath> regularTransferBuildRepository();
+  RegularTransferBuildRepository<SerializableStreetPath> regularTransferBuildRepository();
 
   RepositoryHandle<
-    RegularTransferRepositorySnapshot<StreetTransferPath, RouteRequest>,
-    RegularTransferRepository<StreetTransferPath>
+    RegularTransferRepositorySnapshot<SerializableStreetPath, RouteRequest>,
+    RegularTransferRepository<SerializableStreetPath>
   > regularTransferRepositoryHandle();
 
   WorldEnvelopeRepository worldEnvelopeRepository();
@@ -261,7 +261,7 @@ public interface ConstructApplicationFactory {
 
     @BindsInstance
     Builder regularTransferBuildRepository(
-      RegularTransferBuildRepository<StreetTransferPath> regularTransferBuildRepository
+      RegularTransferBuildRepository<SerializableStreetPath> regularTransferBuildRepository
     );
 
     @BindsInstance

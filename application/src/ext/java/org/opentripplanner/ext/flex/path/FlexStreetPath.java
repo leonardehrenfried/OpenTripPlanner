@@ -6,7 +6,6 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
 import org.locationtech.jts.geom.LineString;
 import org.opentripplanner.core.model.basic.Cost;
 import org.opentripplanner.core.model.id.FeedScopedId;
@@ -14,9 +13,9 @@ import org.opentripplanner.ext.flex.FlexParameters;
 import org.opentripplanner.ext.flex.flexpathcalculator.FlexPath;
 import org.opentripplanner.ext.flex.trip.FlexTrip;
 import org.opentripplanner.street.api.path.ElevationChange;
+import org.opentripplanner.street.api.path.SerializableStreetPath;
 import org.opentripplanner.street.api.path.StreetLeg;
 import org.opentripplanner.street.api.path.StreetPath;
-import org.opentripplanner.street.api.request.StreetSearchRequest;
 import org.opentripplanner.street.model.vertex.Vertex;
 import org.opentripplanner.street.service.streetdetails.StreetDetailsService;
 import org.opentripplanner.utils.tostring.ToStringBuilder;
@@ -156,14 +155,9 @@ public final class FlexStreetPath implements StreetPath, Serializable {
     return flexPath.distanceMeters;
   }
 
-  /// A flex path holds no search states, so it is returned as is.
+  /// A flex path has no edges of its own, so it can't be stored as a street path.
   @Override
-  public StreetPath withoutStates() {
-    return this;
-  }
-
-  @Override
-  public Optional<StreetPath> reTraverse(StreetSearchRequest request) {
+  public SerializableStreetPath toSerializable() {
     throw new UnsupportedOperationException(NOT_SUPPORTED_MESSAGE);
   }
 

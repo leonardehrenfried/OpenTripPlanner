@@ -9,6 +9,7 @@ import org.opentripplanner.ext.flex.flexpathcalculator.FlexPathCalculator;
 import org.opentripplanner.ext.flex.path.FlexStreetPath;
 import org.opentripplanner.ext.flex.trip.FlexTrip;
 import org.opentripplanner.place.api.NearbyStop;
+import org.opentripplanner.street.api.path.SerializableStreetPath;
 import org.opentripplanner.street.api.path.StreetPath;
 import org.opentripplanner.street.api.path.VertexArrival;
 import org.opentripplanner.street.model.vertex.Vertex;
@@ -50,7 +51,7 @@ class FlexAccessTemplate extends AbstractFlexTemplate {
     return callback.getTransfersFromStop(transferStop);
   }
 
-  protected Vertex getFlexVertex(StreetPath transferPath) {
+  protected Vertex getFlexVertex(SerializableStreetPath transferPath) {
     return transferPath.fromVertex();
   }
 

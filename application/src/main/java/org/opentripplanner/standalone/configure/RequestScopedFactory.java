@@ -28,11 +28,11 @@ import org.opentripplanner.service.worldenvelope.WorldEnvelopeService;
 import org.opentripplanner.standalone.api.HttpRequestScoped;
 import org.opentripplanner.standalone.config.DebugUiConfig;
 import org.opentripplanner.standalone.config.routerconfig.VectorTileConfig;
+import org.opentripplanner.street.api.path.SerializableStreetPath;
 import org.opentripplanner.street.graph.Graph;
 import org.opentripplanner.street.service.StreetLimitationParametersService;
 import org.opentripplanner.street.service.streetdetails.StreetDetailsService;
 import org.opentripplanner.transfer.regular.FlexTransferService;
-import org.opentripplanner.transfer.regular.model.StreetTransferPath;
 import org.opentripplanner.transit.service.TransitService;
 import org.opentripplanner.transit.transfer.regular.RegularTransferRepositorySnapshot;
 import org.opentripplanner.transit.transfer.regular.api.report.RegularTransferCacheReport;
@@ -72,7 +72,7 @@ public interface RequestScopedFactory {
 
   FlexTransferService transferService();
 
-  RegularTransferRepositorySnapshot<StreetTransferPath, RouteRequest> regularTransfers();
+  RegularTransferRepositorySnapshot<SerializableStreetPath, RouteRequest> regularTransfers();
 
   RegularTransferCacheReport regularTransferCacheReport();
 

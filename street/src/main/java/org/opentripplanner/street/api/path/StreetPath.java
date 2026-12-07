@@ -1,9 +1,7 @@
 package org.opentripplanner.street.api.path;
 
 import java.util.List;
-import java.util.Optional;
 import org.locationtech.jts.geom.LineString;
-import org.opentripplanner.street.api.request.StreetSearchRequest;
 import org.opentripplanner.street.model.vertex.Vertex;
 import org.opentripplanner.street.path.CompositeStreetPath;
 import org.opentripplanner.street.path.EmptyStreetPath;
@@ -50,13 +48,6 @@ public interface StreetPath extends VertexArrival {
     double ellipsoidToGeoidDifference,
     StreetDetailsService streetDetailsService
   );
-
-  /// Traverse the edges of this path again, starting at the same vertex, using the given request.
-  /// This is used for paths computed ahead of time, for example during graph build, to get the
-  /// times and costs for the preferences of a specific search.
-  ///
-  /// @return Empty if the edges can't be traversed using the given request
-  Optional<StreetPath> reTraverse(StreetSearchRequest request);
 
   /// The vertex where the path starts, in chronological order.
   Vertex fromVertex();

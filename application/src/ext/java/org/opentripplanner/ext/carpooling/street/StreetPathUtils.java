@@ -48,6 +48,6 @@ public final class StreetPathUtils {
       .withMode(StreetMode.WALK)
       .withArriveBy(false)
       .build();
-    return path.reTraverse(walkRequest).orElse(null);
+    return path.toSerializable().reTraverse(walkRequest).orElse(null);
   }
 }
