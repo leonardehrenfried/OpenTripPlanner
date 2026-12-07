@@ -12,10 +12,10 @@ import jakarta.ws.rs.core.Response.Status;
 import java.util.Optional;
 import org.locationtech.jts.geom.Envelope;
 import org.opentripplanner.core.model.i18n.I18NString;
-import org.opentripplanner.place.NearbyStopFinder;
-import org.opentripplanner.place.nearbystopfinder.StraightLineNearbyStopFinder;
+import org.opentripplanner.place.nearbystopfinder.NearbyStopFinderFactory;
 import org.opentripplanner.service.vehicleparking.VehicleParkingService;
 import org.opentripplanner.service.vehicleparking.model.VehicleParking;
+import org.opentripplanner.street.api.nearbystop.NearbyStopFinder;
 import org.opentripplanner.transit.service.TransitService;
 
 /**
@@ -42,7 +42,7 @@ public class ParkAndRideResource {
     // TODO OTP2 - Why are we using the StraightLineNearbyStopFinder here
     //           - This can be replaced with a search done with the SiteRepository
     //           - if we have a radius search there.
-    this.nearbyStopFinder = new StraightLineNearbyStopFinder(
+    this.nearbyStopFinder = NearbyStopFinderFactory.straightLine(
       transitService::findRegularStopsByBoundingBox
     );
   }

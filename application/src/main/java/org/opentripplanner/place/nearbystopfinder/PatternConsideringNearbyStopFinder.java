@@ -6,9 +6,9 @@ import java.util.List;
 import org.jspecify.annotations.Nullable;
 import org.locationtech.jts.geom.Coordinate;
 import org.opentripplanner.ext.flex.FlexIndex;
-import org.opentripplanner.place.NearbyStopFinder;
-import org.opentripplanner.place.api.NearbyStop;
-import org.opentripplanner.routing.api.request.RouteRequest;
+import org.opentripplanner.street.api.nearbystop.NearbyStop;
+import org.opentripplanner.street.api.nearbystop.NearbyStopFinder;
+import org.opentripplanner.street.api.request.StreetSearchRequest;
 import org.opentripplanner.street.model.StreetMode;
 import org.opentripplanner.street.model.vertex.TransitStopVertex;
 import org.opentripplanner.street.model.vertex.Vertex;
@@ -69,7 +69,7 @@ public class PatternConsideringNearbyStopFinder implements NearbyStopFinder {
   @Override
   public List<NearbyStop> findNearbyStops(
     Vertex vertex,
-    RouteRequest routingRequest,
+    StreetSearchRequest request,
     StreetMode streetMode,
     boolean reverseDirection,
     Duration durationLimit,
@@ -89,7 +89,7 @@ public class PatternConsideringNearbyStopFinder implements NearbyStopFinder {
     // fetch nearby stops via the street network or using straight-line distance.
     var nearbyStops = delegateNearbyStopFinder.findNearbyStops(
       vertex,
-      routingRequest,
+      request,
       streetMode,
       reverseDirection,
       durationLimit,

@@ -1,10 +1,10 @@
-package org.opentripplanner.place.nearbystopfinder;
+package org.opentripplanner.street.nearbystop;
 
 import java.util.ArrayList;
 import java.util.List;
 import org.opentripplanner.astar.spi.SkipEdgeStrategy;
 import org.opentripplanner.astar.spi.TraverseVisitor;
-import org.opentripplanner.place.api.NearbyStop;
+import org.opentripplanner.street.api.nearbystop.NearbyStop;
 import org.opentripplanner.street.model.edge.Edge;
 import org.opentripplanner.street.model.vertex.TransitStopVertex;
 import org.opentripplanner.street.model.vertex.Vertex;

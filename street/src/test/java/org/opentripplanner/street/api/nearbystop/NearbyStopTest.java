@@ -1,8 +1,8 @@
-package org.opentripplanner.place.api;
+package org.opentripplanner.street.api.nearbystop;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.opentripplanner.core.model.id.FeedScopedIdForTestFactory.id;
+import static org.opentripplanner.core.model.id.FeedScopedIdFactory.id;
 
 import org.junit.jupiter.api.Test;
 

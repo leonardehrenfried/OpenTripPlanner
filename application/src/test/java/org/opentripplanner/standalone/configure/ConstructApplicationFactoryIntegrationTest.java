@@ -45,6 +45,7 @@ import org.opentripplanner.standalone.configure.DaggerBindingKey.GenericType;
 import org.opentripplanner.standalone.server.MetricsLogging;
 import org.opentripplanner.street.StreetRepository;
 import org.opentripplanner.street.api.path.SerializableStreetPath;
+import org.opentripplanner.street.api.nearbystop.NearbyStop;
 import org.opentripplanner.street.graph.Graph;
 import org.opentripplanner.street.linking.VertexLinker;
 import org.opentripplanner.street.service.streetdetails.StreetDetailsRepository;

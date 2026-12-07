@@ -4,6 +4,7 @@ import dagger.Module;
 import dagger.Provides;
 import jakarta.inject.Singleton;
 import org.opentripplanner.street.api.path.SerializableStreetPath;
+import org.opentripplanner.street.api.nearbystop.NearbyStop;
 import org.opentripplanner.transit.transfer.regular.RegularTransferBuildRepository;
 import org.opentripplanner.transit.transfer.regular.configure.RegularTransferFactory;
 

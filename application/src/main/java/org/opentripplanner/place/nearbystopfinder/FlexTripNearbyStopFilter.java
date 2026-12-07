@@ -4,7 +4,7 @@ import java.util.Collection;
 import org.opentripplanner.core.model.id.FeedScopedId;
 import org.opentripplanner.ext.flex.FlexIndex;
 import org.opentripplanner.ext.flex.trip.FlexTrip;
-import org.opentripplanner.place.api.NearbyStop;
+import org.opentripplanner.street.api.nearbystop.NearbyStop;
 import org.opentripplanner.utils.collection.MinMap;
 
 /**

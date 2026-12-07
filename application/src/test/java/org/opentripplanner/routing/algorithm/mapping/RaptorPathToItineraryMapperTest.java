@@ -53,6 +53,7 @@ import org.opentripplanner.service.shape.ShapeTestFactory;
 import org.opentripplanner.standalone.api.TestServerContext;
 import org.opentripplanner.street.api.path.SerializableStreetPath;
 import org.opentripplanner.street.api.path.TestStreetPathHelper;
+import org.opentripplanner.street.api.nearbystop.NearbyStop;
 import org.opentripplanner.street.graph.Graph;
 import org.opentripplanner.street.path.DefaultVertexArrival;
 import org.opentripplanner.street.search.state.State;

@@ -2,7 +2,7 @@ package org.opentripplanner.place.nearbystopfinder;
 
 import java.util.Collection;
 import org.opentripplanner.core.model.id.FeedScopedId;
-import org.opentripplanner.place.api.NearbyStop;
+import org.opentripplanner.street.api.nearbystop.NearbyStop;
 
 /**
  * Filters nearby stops for transfer generation based on trip patterns and flex trips. Returns only

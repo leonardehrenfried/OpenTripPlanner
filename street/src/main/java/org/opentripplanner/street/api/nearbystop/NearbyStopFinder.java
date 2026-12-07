@@ -1,11 +1,10 @@
-package org.opentripplanner.place;
+package org.opentripplanner.street.api.nearbystop;
 
 import java.time.Duration;
 import java.util.Collection;
 import java.util.List;
 import org.locationtech.jts.geom.Coordinate;
-import org.opentripplanner.place.api.NearbyStop;
-import org.opentripplanner.routing.api.request.RouteRequest;
+import org.opentripplanner.street.api.request.StreetSearchRequest;
 import org.opentripplanner.street.model.StreetMode;
 import org.opentripplanner.street.model.vertex.Vertex;
 
@@ -17,11 +16,13 @@ public interface NearbyStopFinder {
   /**
    * Return all stops within a certain distance from the given vertex.
    *
+   * @param request      The street search parameters. The mode and the direction are taken from
+   *                     {@code streetMode} and {@code reverseDirection} instead.
    * @param maxStopCount The maximum stops to return. 0 means no limit.
    */
   Collection<NearbyStop> findNearbyStops(
     Vertex vertex,
-    RouteRequest routingRequest,
+    StreetSearchRequest request,
     StreetMode streetMode,
     boolean reverseDirection,
     Duration durationLimit,

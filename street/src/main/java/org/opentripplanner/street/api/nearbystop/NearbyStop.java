@@ -1,4 +1,4 @@
-package org.opentripplanner.place.api;
+package org.opentripplanner.street.api.nearbystop;
 
 import java.time.Duration;
 import java.util.Locale;
@@ -10,6 +10,7 @@ import org.opentripplanner.street.api.path.SerializableStreetPath;
 import org.opentripplanner.street.api.path.VertexArrival;
 import org.opentripplanner.street.model.vertex.Vertex;
 import org.opentripplanner.street.path.DefaultVertexArrival;
+import org.opentripplanner.street.model.edge.Edge;
 import org.opentripplanner.street.search.state.State;
 
 /**

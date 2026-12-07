@@ -1,4 +1,4 @@
-package org.opentripplanner.place.nearbystopfinder;
+package org.opentripplanner.street.nearbystop;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -9,7 +9,7 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.opentripplanner.core.model.id.FeedScopedId;
 import org.opentripplanner.framework.application.OTPFeature;
-import org.opentripplanner.place.api.NearbyStop;
+import org.opentripplanner.street.api.nearbystop.NearbyStop;
 import org.opentripplanner.street.api.request.StreetSearchRequest;
 import org.opentripplanner.street.model.StreetModelForTest;
 import org.opentripplanner.street.model.StreetTraversalPermission;
@@ -27,7 +27,12 @@ class NearbyStopFinderVisitorTest {
 
   @Test
   void collectsTransitStops() {
-    var visitor = new NearbyStopFinderVisitor(Set.of(), Set.of(), false);
+    var visitor = new NearbyStopFinderVisitor(
+      Set.of(),
+      Set.of(),
+      false,
+      OTPFeature.FlexRouting.isOn()
+    );
 
     var state = TestStateBuilder.ofWalking().streetEdge().stop(STOP).build();
     visitor.visitVertex(state);
@@ -40,7 +45,12 @@ class NearbyStopFinderVisitorTest {
   void skipsOriginVertices() {
     var state = TestStateBuilder.ofWalking().streetEdge().stop(STOP).build();
     var originVertices = Set.of(state.getVertex());
-    var visitor = new NearbyStopFinderVisitor(originVertices, Set.of(), false);
+    var visitor = new NearbyStopFinderVisitor(
+      originVertices,
+      Set.of(),
+      false,
+      OTPFeature.FlexRouting.isOn()
+    );
 
     visitor.visitVertex(state);
 
@@ -51,7 +61,12 @@ class NearbyStopFinderVisitorTest {
   void skipsIgnoreStops() {
     var state = TestStateBuilder.ofWalking().streetEdge().stop(STOP).build();
     var ignoreStops = Set.of(STOP.getId());
-    var visitor = new NearbyStopFinderVisitor(Set.of(), ignoreStops, false);
+    var visitor = new NearbyStopFinderVisitor(
+      Set.of(),
+      ignoreStops,
+      false,
+      OTPFeature.FlexRouting.isOn()
+    );
 
     visitor.visitVertex(state);
 
@@ -60,7 +75,12 @@ class NearbyStopFinderVisitorTest {
 
   @Test
   void skipsNonTransitVertices() {
-    var visitor = new NearbyStopFinderVisitor(Set.of(), Set.of(), false);
+    var visitor = new NearbyStopFinderVisitor(
+      Set.of(),
+      Set.of(),
+      false,
+      OTPFeature.FlexRouting.isOn()
+    );
 
     // State at a regular intersection, not a transit stop
     var state = TestStateBuilder.ofWalking().streetEdge().build();
@@ -78,7 +98,12 @@ class NearbyStopFinderVisitorTest {
       vertex.addAreaStops(Set.of(AREA_STOP_ID));
 
       var state = new State(vertex, StreetSearchRequest.of().withStartTime(Instant.EPOCH).build());
-      var visitor = new NearbyStopFinderVisitor(Set.of(), Set.of(), false);
+      var visitor = new NearbyStopFinderVisitor(
+        Set.of(),
+        Set.of(),
+        false,
+        OTPFeature.FlexRouting.isOn()
+      );
       visitor.visitVertex(state);
 
       assertEquals(1, visitor.statesForAreaStopIds().size());
@@ -98,7 +123,12 @@ class NearbyStopFinderVisitorTest {
       vertex.addAreaStops(Set.of(AREA_STOP_ID));
 
       var state = new State(vertex, StreetSearchRequest.of().withStartTime(Instant.EPOCH).build());
-      var visitor = new NearbyStopFinderVisitor(Set.of(), Set.of(), false);
+      var visitor = new NearbyStopFinderVisitor(
+        Set.of(),
+        Set.of(),
+        false,
+        OTPFeature.FlexRouting.isOn()
+      );
       visitor.visitVertex(state);
 
       assertTrue(visitor.statesForAreaStopIds().isEmpty());
@@ -115,7 +145,12 @@ class NearbyStopFinderVisitorTest {
       vertex.addAreaStops(Set.of(AREA_STOP_ID));
 
       var state = new State(vertex, StreetSearchRequest.of().withStartTime(Instant.EPOCH).build());
-      var visitor = new NearbyStopFinderVisitor(Set.of(), Set.of(), true);
+      var visitor = new NearbyStopFinderVisitor(
+        Set.of(),
+        Set.of(),
+        true,
+        OTPFeature.FlexRouting.isOn()
+      );
       visitor.visitVertex(state);
 
       assertEquals(1, visitor.statesForAreaStopIds().size());
