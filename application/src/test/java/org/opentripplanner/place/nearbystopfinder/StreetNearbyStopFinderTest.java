@@ -238,7 +238,7 @@ class StreetNearbyStopFinderTest extends GraphRoutingTest {
   void assertZeroDistanceStop(TransitStopVertex expected, NearbyStop nearbyStop) {
     assertEquals(expected.getId(), nearbyStop.stopId());
     assertEquals(0, nearbyStop.distance());
-    assertTrue(nearbyStop.result().toPath().isEmpty());
+    assertTrue(nearbyStop.arrival().toPath().isEmpty());
     assertEquals(expected, nearbyStop.vertex());
   }
 
@@ -253,7 +253,7 @@ class StreetNearbyStopFinderTest extends GraphRoutingTest {
     assertEquals(expected.getId(), nearbyStop.stopId());
     assertEquals(expectedDistance, nearbyStop.distance());
     assertEquals(expected, nearbyStop.vertex());
-    assertFalse(nearbyStop.result().toPath().isEmpty());
+    assertFalse(nearbyStop.arrival().toPath().isEmpty());
   }
 
   private List<NearbyStop> simplify(List<NearbyStop> closestStops) {

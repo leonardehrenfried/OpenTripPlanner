@@ -4,7 +4,7 @@ import org.opentripplanner.raptor.api.model.RaptorValueType;
 import org.opentripplanner.raptor.spi.RaptorTransfer;
 import org.opentripplanner.routing.cost.CostLimit;
 import org.opentripplanner.street.api.path.StreetPath;
-import org.opentripplanner.street.api.path.StreetSearchResult;
+import org.opentripplanner.street.api.path.VertexArrival;
 import org.opentripplanner.street.geometry.WgsCoordinate;
 import org.opentripplanner.utils.time.DurationUtils;
 
@@ -22,8 +22,8 @@ public class ViaCoordinateTransfer implements RaptorTransfer {
   private final WgsCoordinate coordinate;
   private final int fromStopIndex;
   private final int toStopIndex;
-  private final StreetSearchResult fromPath;
-  private final StreetSearchResult toPath;
+  private final VertexArrival fromPath;
+  private final VertexArrival toPath;
   private final int durationInSeconds;
   private final int raptorCost;
 
@@ -44,8 +44,8 @@ public class ViaCoordinateTransfer implements RaptorTransfer {
     WgsCoordinate coordinate,
     int fromStopIndex,
     int toStopIndex,
-    StreetSearchResult fromPath,
-    StreetSearchResult toPath,
+    VertexArrival fromPath,
+    VertexArrival toPath,
     int durationInSeconds,
     double generalizedCostInSeconds
   ) {

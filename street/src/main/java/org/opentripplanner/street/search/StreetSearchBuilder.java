@@ -18,7 +18,7 @@ import org.opentripplanner.street.api.path.StreetPath;
 import org.opentripplanner.street.api.request.StreetSearchRequest;
 import org.opentripplanner.street.model.edge.Edge;
 import org.opentripplanner.street.model.vertex.Vertex;
-import org.opentripplanner.street.path.DefaultStreetSearchResult;
+import org.opentripplanner.street.path.DefaultVertexArrival;
 import org.opentripplanner.street.search.state.State;
 import org.opentripplanner.street.search.strategy.DominanceFunctions;
 import org.opentripplanner.utils.collection.StreamUtils;
@@ -124,7 +124,7 @@ public class StreetSearchBuilder {
   public List<StreetPath> getPathsToTarget() {
     return StreamUtils.ofIterable(buildAstar().listFinalStates())
       .sorted(Comparator.comparingLong(State::getElapsedTimeSeconds))
-      .map(state -> DefaultStreetSearchResult.of(state).toPath())
+      .map(state -> DefaultVertexArrival.of(state).toPath())
       .toList();
   }
 

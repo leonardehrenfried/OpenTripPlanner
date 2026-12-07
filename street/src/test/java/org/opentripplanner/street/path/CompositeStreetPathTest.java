@@ -8,7 +8,7 @@ import java.time.Duration;
 import java.time.Instant;
 import org.junit.jupiter.api.Test;
 import org.opentripplanner.street.api.path.StreetPath;
-import org.opentripplanner.street.api.path.StreetSearchResult;
+import org.opentripplanner.street.api.path.VertexArrival;
 import org.opentripplanner.street.api.request.StreetSearchRequest;
 import org.opentripplanner.street.model.StreetMode;
 import org.opentripplanner.street.search.state.TestStateBuilder;
@@ -18,10 +18,10 @@ class CompositeStreetPathTest {
 
   private static final Instant START_TIME = Instant.parse("2007-12-03T10:15:30.00Z");
 
-  private static final DefaultStreetSearchResult FIRST = DefaultStreetSearchResult.of(
+  private static final DefaultVertexArrival FIRST = DefaultVertexArrival.of(
     startState().streetEdge().streetEdge().build()
   );
-  private static final StreetSearchResult SECOND = FIRST.continueSearchAfter(
+  private static final VertexArrival SECOND = FIRST.continueSearchAfter(
     Duration.ofSeconds(60),
     StreetPathForTest.path(startState().streetEdge().build())
   ).orElseThrow();

@@ -7,17 +7,17 @@ import org.jspecify.annotations.Nullable;
 import org.opentripplanner.core.model.basic.Cost;
 import org.opentripplanner.core.model.id.FeedScopedId;
 import org.opentripplanner.street.api.path.StreetPath;
-import org.opentripplanner.street.api.path.StreetSearchResult;
+import org.opentripplanner.street.api.path.VertexArrival;
 import org.opentripplanner.street.model.vertex.Vertex;
-import org.opentripplanner.street.path.DefaultStreetSearchResult;
+import org.opentripplanner.street.path.DefaultVertexArrival;
 import org.opentripplanner.street.search.state.State;
 
 /**
  * A specific stop at a distance, found by a search from an origin. If the stop was found by a
- * street search, it also includes the result of that search.
+ * street search, it also includes the arrival of that search at the stop.
  * <p>
- * The cost and duration of the result are cheap to read, so there can be many nearby stops. The
- * street path is only built by {@link StreetSearchResult#toPath()}, for the stops which are used,
+ * The cost and duration of the arrival are cheap to read, so there can be many nearby stops. The
+ * street path is only built by {@link VertexArrival#toPath()}, for the stops which are used,
  * like when mapping an itinerary.
  */
 public class NearbyStop implements Comparable<NearbyStop> {
@@ -33,25 +33,25 @@ public class NearbyStop implements Comparable<NearbyStop> {
   private final Vertex vertex;
 
   /**
-   * The result of the street search between the search origin and the stop, or
+   * The arrival of the street search at the stop, from the search origin, or
    * {@link StreetPath#EMPTY} if the stop was not found by a street search.
    */
-  private final StreetSearchResult result;
+  private final VertexArrival arrival;
 
   /**
    * @param vertex The vertex where the street search reached the stop
-   * @param result The result of the street search between the search origin and the stop
+   * @param arrival The arrival of the street search at the stop, from the search origin
    */
   public NearbyStop(
     FeedScopedId stopId,
     double distance,
     @Nullable Vertex vertex,
-    StreetSearchResult result
+    VertexArrival arrival
   ) {
     this.stopId = Objects.requireNonNull(stopId);
     this.distance = distance;
     this.vertex = vertex;
-    this.result = Objects.requireNonNull(result);
+    this.arrival = Objects.requireNonNull(arrival);
   }
 
   /**
@@ -64,8 +64,8 @@ public class NearbyStop implements Comparable<NearbyStop> {
   /**
    * Create a NearbyStop with a pre-computed street path, like a transfer between stops.
    */
-  public NearbyStop(FeedScopedId stopId, double distance, StreetSearchResult result) {
-    this(stopId, distance, null, result);
+  public NearbyStop(FeedScopedId stopId, double distance, VertexArrival arrival) {
+    this(stopId, distance, null, arrival);
   }
 
   /**
@@ -73,8 +73,8 @@ public class NearbyStop implements Comparable<NearbyStop> {
    * away it is and the path leading up to the given State.
    */
   public static NearbyStop nearbyStopForState(State state, FeedScopedId stopId) {
-    var result = DefaultStreetSearchResult.of(state);
-    return new NearbyStop(stopId, result.traversalDistance(), state.getVertex(), result);
+    var arrival = DefaultVertexArrival.of(state);
+    return new NearbyStop(stopId, arrival.traversalDistance(), state.getVertex(), arrival);
   }
 
   /**
@@ -91,7 +91,7 @@ public class NearbyStop implements Comparable<NearbyStop> {
     if (this.hasPath()) {
       // Compare whole seconds, truncated, so that nearly equal costs are a tie
       return (
-        wholeSeconds(this.result.generalizedCost()) - wholeSeconds(that.result.generalizedCost())
+        wholeSeconds(this.arrival.generalizedCost()) - wholeSeconds(that.arrival.generalizedCost())
       );
     }
     return (int) this.distance - (int) that.distance;
@@ -105,12 +105,12 @@ public class NearbyStop implements Comparable<NearbyStop> {
    * Duration it took to reach the stop.
    */
   public Duration duration() {
-    return result.duration();
+    return arrival.duration();
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(stopId, distance, result);
+    return Objects.hash(stopId, distance, arrival);
   }
 
   @Override
@@ -125,7 +125,7 @@ public class NearbyStop implements Comparable<NearbyStop> {
     return (
       Double.compare(that.distance, distance) == 0 &&
       stopId.equals(that.stopId) &&
-      Objects.equals(result, that.result)
+      Objects.equals(arrival, that.arrival)
     );
   }
 
@@ -153,15 +153,15 @@ public class NearbyStop implements Comparable<NearbyStop> {
   }
 
   /**
-   * The result of the street search between the search origin and the stop, or
+   * The arrival of the street search at the stop, from the search origin, or
    * {@link StreetPath#EMPTY} if the stop was not found by a street search. Reading its cost and
    * duration is cheap.
    */
-  public StreetSearchResult result() {
-    return result;
+  public VertexArrival arrival() {
+    return arrival;
   }
 
   private boolean hasPath() {
-    return result != StreetPath.EMPTY;
+    return arrival != StreetPath.EMPTY;
   }
 }

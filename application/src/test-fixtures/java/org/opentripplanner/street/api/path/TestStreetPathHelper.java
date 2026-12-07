@@ -2,7 +2,7 @@ package org.opentripplanner.street.api.path;
 
 import java.util.List;
 import org.opentripplanner.street.path.DefaultStreetPath;
-import org.opentripplanner.street.path.DefaultStreetSearchResult;
+import org.opentripplanner.street.path.DefaultVertexArrival;
 import org.opentripplanner.street.search.state.State;
 
 /**
@@ -33,9 +33,9 @@ public class TestStreetPathHelper {
 
   /**
    * The chronological path of the search ending in the given state, see
-   * {@link DefaultStreetSearchResult#toPath()}.
+   * {@link DefaultVertexArrival#toPath()}.
    */
   public static DefaultStreetPath path(State finalState) {
-    return (DefaultStreetPath) DefaultStreetSearchResult.of(finalState).toPath();
+    return (DefaultStreetPath) DefaultVertexArrival.of(finalState).toPath();
   }
 }

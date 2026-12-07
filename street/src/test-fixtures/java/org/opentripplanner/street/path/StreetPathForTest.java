@@ -8,8 +8,8 @@ public class StreetPathForTest {
   private StreetPathForTest() {}
 
   /// The chronological path of the search ending in the given state, see
-  /// [DefaultStreetSearchResult#toPath()].
+  /// [DefaultVertexArrival#toPath()].
   public static DefaultStreetPath path(State finalState) {
-    return (DefaultStreetPath) DefaultStreetSearchResult.of(finalState).toPath();
+    return (DefaultStreetPath) DefaultVertexArrival.of(finalState).toPath();
   }
 }

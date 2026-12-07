@@ -31,7 +31,7 @@ import org.opentripplanner.model.StopTime;
 import org.opentripplanner.place.api.NearbyStop;
 import org.opentripplanner.street.api.request.StreetSearchRequest;
 import org.opentripplanner.street.model.vertex.StreetLocation;
-import org.opentripplanner.street.path.DefaultStreetSearchResult;
+import org.opentripplanner.street.path.DefaultVertexArrival;
 import org.opentripplanner.street.search.state.State;
 import org.opentripplanner.transit.model._data.TransitRepositoryForTest;
 import org.opentripplanner.transit.model.site.RegularStop;
@@ -330,7 +330,7 @@ class FlexTemplateFactoryTest {
       StreetSearchRequest.of().build()
     );
     FeedScopedId stopId = transferPoint.getId();
-    return new NearbyStop(stopId, 0d, state.getVertex(), DefaultStreetSearchResult.of(state));
+    return new NearbyStop(stopId, 0d, state.getVertex(), DefaultVertexArrival.of(state));
   }
 
   private static ScheduledDeviatedTrip scheduledDeviatedFlexTrip(String id, StopTime... stopTimes) {

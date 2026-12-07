@@ -14,17 +14,18 @@ import org.opentripplanner.street.service.streetdetails.StreetDetailsService;
 /// To get the details of the path, split it into [StreetLeg]s using
 /// [#computeLegs(double, StreetDetailsService)].
 ///
-/// A path is also a [StreetSearchResult] whose [#toPath()] is free, so code which handles both
-/// search results and ready-made paths, like access and egress, can treat them alike.
-public interface StreetPath extends StreetSearchResult {
+/// A path is also a [VertexArrival] at its last vertex whose [#toPath()] is free, so code which
+/// handles both arrivals of a search and ready-made paths, like access and egress, can treat them
+/// alike.
+public interface StreetPath extends VertexArrival {
   /// A path which is not the result of a street search, used when there is no street path, like
   /// for a stop found by a straight-line search. It has no edges, no vertices and no cost.
   StreetPath EMPTY = EmptyStreetPath.INSTANCE;
 
-  /// Combine paths or search results which follow each other in time into a single path, for example a walk, a ride
-  /// on a flexible trip and another walk. Each path must start where and when the previous one
+  /// Combine paths or arrivals which follow each other in time into a single path, for example a
+  /// walk, a ride on a flexible trip and another walk. Each path must start where and when the previous one
   /// ends.
-  static StreetPath concat(StreetSearchResult... parts) {
+  static StreetPath concat(VertexArrival... parts) {
     return new CompositeStreetPath(List.of(parts));
   }
 

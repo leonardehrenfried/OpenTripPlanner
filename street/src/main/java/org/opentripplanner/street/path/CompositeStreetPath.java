@@ -11,14 +11,14 @@ import org.opentripplanner.core.model.basic.Cost;
 import org.opentripplanner.street.api.path.ElevationChange;
 import org.opentripplanner.street.api.path.StreetLeg;
 import org.opentripplanner.street.api.path.StreetPath;
-import org.opentripplanner.street.api.path.StreetSearchResult;
+import org.opentripplanner.street.api.path.VertexArrival;
 import org.opentripplanner.street.api.request.StreetSearchRequest;
 import org.opentripplanner.street.geometry.GeometryUtils;
 import org.opentripplanner.street.model.vertex.Vertex;
 import org.opentripplanner.street.service.streetdetails.StreetDetailsService;
 
-/// A path made up of paths or search results which follow each other in time, see
-/// [StreetPath#concat(StreetSearchResult...)].
+/// A path made up of paths or arrivals which follow each other in time, see
+/// [StreetPath#concat(VertexArrival...)].
 ///
 /// The parts are not necessarily the result of the same street search. One of them may not be
 /// part of the street network at all, like a ride on a flexible trip. Therefore, the search can't
@@ -34,14 +34,14 @@ public final class CompositeStreetPath implements StreetPath, Serializable {
   /// The parts may hold the states of a search, which are not serializable. They are transient
   /// because a composite path is built for a request and never stored: a stored path is always
   /// created with [#withoutStates()], which a composite path does not support.
-  private final transient List<StreetSearchResult> parts;
+  private final transient List<VertexArrival> parts;
   private final Duration duration;
 
   /// The parts as paths, built when they are first needed.
   @Nullable
   private transient List<StreetPath> paths;
 
-  public CompositeStreetPath(List<StreetSearchResult> parts) {
+  public CompositeStreetPath(List<VertexArrival> parts) {
     if (parts.isEmpty()) {
       throw new IllegalArgumentException("A composite path needs at least one part");
     }
@@ -54,7 +54,7 @@ public final class CompositeStreetPath implements StreetPath, Serializable {
 
   @Override
   public Cost generalizedCost() {
-    return parts.stream().map(StreetSearchResult::generalizedCost).reduce(Cost.ZERO, Cost::plus);
+    return parts.stream().map(VertexArrival::generalizedCost).reduce(Cost.ZERO, Cost::plus);
   }
 
   @Override
@@ -102,7 +102,7 @@ public final class CompositeStreetPath implements StreetPath, Serializable {
 
   @Override
   public double traversalDistance() {
-    return parts.stream().mapToDouble(StreetSearchResult::traversalDistance).sum();
+    return parts.stream().mapToDouble(VertexArrival::traversalDistance).sum();
   }
 
   @Override
@@ -141,12 +141,12 @@ public final class CompositeStreetPath implements StreetPath, Serializable {
 
   @Override
   public boolean containsOnlyWalkMode() {
-    return parts.stream().allMatch(StreetSearchResult::containsOnlyWalkMode);
+    return parts.stream().allMatch(VertexArrival::containsOnlyWalkMode);
   }
 
   @Override
   public boolean containsModeCar() {
-    return parts.stream().anyMatch(StreetSearchResult::containsModeCar);
+    return parts.stream().anyMatch(VertexArrival::containsModeCar);
   }
 
   @Override
@@ -166,7 +166,7 @@ public final class CompositeStreetPath implements StreetPath, Serializable {
 
   private List<StreetPath> paths() {
     if (paths == null) {
-      paths = parts.stream().map(StreetSearchResult::toPath).toList();
+      paths = parts.stream().map(VertexArrival::toPath).toList();
     }
     return paths;
   }
