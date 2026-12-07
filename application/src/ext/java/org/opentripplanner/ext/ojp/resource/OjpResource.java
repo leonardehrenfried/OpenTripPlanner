@@ -57,7 +57,7 @@ public class OjpResource {
     @Context RoutingService routingService
   ) {
     CoordinateNearbyStopFinder nearbyStopFinder = graph.hasStreets
-      ? NearbyStopFinderFactory.street(linkingContextFactory).build()
+      ? NearbyStopFinderFactory.streetFromCoordinate(linkingContextFactory)
       : NearbyStopFinderFactory.straightLine(transitService::findRegularStopsByBoundingBox);
     var callAtStopService = new CallAtStopService(transitService, nearbyStopFinder);
     var idMapper = idMapper(ojpApiParameters);

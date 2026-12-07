@@ -79,7 +79,7 @@ public class StreetTransferPathProvider
         transitRepository.getSiteRepository()::findRegularStops
       );
     }
-    return NearbyStopFinderFactory.street(null).build();
+    return NearbyStopFinderFactory.street().build();
   }
 
   /**

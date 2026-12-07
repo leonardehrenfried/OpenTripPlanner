@@ -258,7 +258,7 @@ public class FlexTransferGenerator implements GraphBuilderModule {
       finder = NearbyStopFinderFactory.straightLine(siteRepository::findRegularStops);
     } else {
       LOG.info("Creating flex transfer edges between stops using the street network from OSM...");
-      finder = NearbyStopFinderFactory.street(null).build();
+      finder = NearbyStopFinderFactory.street().build();
     }
 
     if (OTPFeature.ConsiderPatternsForDirectTransfers.isOn()) {

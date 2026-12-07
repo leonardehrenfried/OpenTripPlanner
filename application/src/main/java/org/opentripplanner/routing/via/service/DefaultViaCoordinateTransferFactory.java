@@ -78,7 +78,7 @@ public class DefaultViaCoordinateTransferFactory implements ViaCoordinateTransfe
     if (!graph.hasStreets) {
       return NearbyStopFinderFactory.straightLine(transitService::findRegularStopsByBoundingBox);
     } else {
-      return NearbyStopFinderFactory.street(null).build();
+      return NearbyStopFinderFactory.street().build();
     }
   }
 
