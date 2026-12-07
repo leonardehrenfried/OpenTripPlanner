@@ -7,7 +7,6 @@ import org.locationtech.jts.geom.Envelope;
 import org.opentripplanner.framework.application.OTPFeature;
 import org.opentripplanner.framework.application.OTPRequestTimeoutException;
 import org.opentripplanner.street.api.nearbystop.CoordinateLinker;
-import org.opentripplanner.street.api.nearbystop.NearbyStopFinder;
 import org.opentripplanner.street.nearbystop.StraightLineNearbyStopFinder;
 import org.opentripplanner.street.nearbystop.StreetNearbyStopFinder;
 import org.opentripplanner.transit.model.site.RegularStop;
@@ -28,7 +27,7 @@ public final class NearbyStopFinderFactory {
   }
 
   /// A finder using the straight-line distance to the regular stops returned by `queryNearbyStops`.
-  public static NearbyStopFinder straightLine(
+  public static StraightLineNearbyStopFinder straightLine(
     Function<Envelope, Collection<RegularStop>> queryNearbyStops
   ) {
     return StraightLineNearbyStopFinder.of(

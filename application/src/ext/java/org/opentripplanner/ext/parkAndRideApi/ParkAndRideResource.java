@@ -15,7 +15,7 @@ import org.opentripplanner.core.model.i18n.I18NString;
 import org.opentripplanner.place.nearbystopfinder.NearbyStopFinderFactory;
 import org.opentripplanner.service.vehicleparking.VehicleParkingService;
 import org.opentripplanner.service.vehicleparking.model.VehicleParking;
-import org.opentripplanner.street.api.nearbystop.NearbyStopFinder;
+import org.opentripplanner.street.api.nearbystop.CoordinateNearbyStopFinder;
 import org.opentripplanner.transit.service.TransitService;
 
 /**
@@ -26,7 +26,7 @@ import org.opentripplanner.transit.service.TransitService;
 public class ParkAndRideResource {
 
   private final VehicleParkingService vehicleParkingService;
-  private final NearbyStopFinder nearbyStopFinder;
+  private final CoordinateNearbyStopFinder nearbyStopFinder;
 
   public ParkAndRideResource(
     @Context VehicleParkingService vehicleParkingService,

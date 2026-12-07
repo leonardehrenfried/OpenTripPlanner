@@ -6,18 +6,15 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.opentripplanner.core.model.id.FeedScopedIdForTestFactory.id;
 
 import java.time.Duration;
-import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
-import org.locationtech.jts.geom.Coordinate;
 import org.opentripplanner.core.model.id.FeedScopedId;
 import org.opentripplanner.place.nearbystopfinder.NearbyStopFinderFactory;
+import org.opentripplanner.street.api.nearbystop.CoordinateNearbyStopFinder;
 import org.opentripplanner.street.api.nearbystop.NearbyStop;
-import org.opentripplanner.street.api.nearbystop.NearbyStopFinder;
-import org.opentripplanner.street.api.request.StreetSearchRequest;
 import org.opentripplanner.street.geometry.WgsCoordinate;
 import org.opentripplanner.street.model.StreetMode;
 import org.opentripplanner.street.model.vertex.Vertex;
@@ -33,9 +30,8 @@ import org.opentripplanner.transit.service.ArrivalDeparture;
 class CallAtStopServiceTest {
 
   private final TransitTestEnvironmentBuilder envBuilder = TransitTestEnvironment.of();
-  private static final NearbyStopFinder NEARBY_STOP_FINDER = NearbyStopFinderFactory.straightLine(
-    e -> List.of()
-  );
+  private static final CoordinateNearbyStopFinder NEARBY_STOP_FINDER =
+    NearbyStopFinderFactory.straightLine(e -> List.of());
 
   private static final String STOP_A_ID = "A";
   private static final String STOP_B_ID = "B";
@@ -97,26 +93,11 @@ class CallAtStopServiceTest {
 
   @Test
   void coordinates() {
-    var finder = new NearbyStopFinder() {
-      @Override
-      public List<NearbyStop> findNearbyStops(Coordinate coordinate, double radiusMeters) {
-        var state = TestStateBuilder.ofWalking().streetEdge().build();
-        return List.of(
-          new NearbyStop(STOP_A.getId(), 100, state.getVertex(), DefaultVertexArrival.of(state))
-        );
-      }
-
-      @Override
-      public Collection<NearbyStop> findNearbyStops(
-        Vertex vertex,
-        StreetSearchRequest routingRequest,
-        StreetMode streetMode,
-        boolean reverseDirection,
-        Duration durationLimit,
-        int maxStopCount
-      ) {
-        return List.of();
-      }
+    CoordinateNearbyStopFinder finder = (coordinate, radiusMeters) -> {
+      var state = TestStateBuilder.ofWalking().streetEdge().build();
+      return List.of(
+        new NearbyStop(STOP_A.getId(), 100, state.getVertex(), DefaultVertexArrival.of(state))
+      );
     };
     var env = envBuilder.addTrip(TRIP_INPUT).build();
     var service = new CallAtStopService(env.transitService(), finder);

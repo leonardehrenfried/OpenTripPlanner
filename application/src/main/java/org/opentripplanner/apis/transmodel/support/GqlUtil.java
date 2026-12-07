@@ -22,7 +22,7 @@ import org.opentripplanner.routing.services.TransitAlertService;
 import org.opentripplanner.service.shape.ShapeService;
 import org.opentripplanner.service.vehicleparking.VehicleParkingService;
 import org.opentripplanner.service.vehiclerental.VehicleRentalService;
-import org.opentripplanner.street.api.nearbystop.NearbyStopFinder;
+import org.opentripplanner.street.api.nearbystop.CoordinateNearbyStopFinder;
 import org.opentripplanner.transit.model.framework.AbstractTransitEntity;
 import org.opentripplanner.transit.service.TransitService;
 
@@ -61,7 +61,9 @@ public class GqlUtil {
     return ((TransmodelGraphQLRequestContext) environment.getContext()).nearbyPlaceFinder();
   }
 
-  public static NearbyStopFinder getNearbyStopFinder(DataFetchingEnvironment environment) {
+  public static CoordinateNearbyStopFinder getNearbyStopFinder(
+    DataFetchingEnvironment environment
+  ) {
     return ((TransmodelGraphQLRequestContext) environment.getContext()).nearbyStopFinder();
   }
 

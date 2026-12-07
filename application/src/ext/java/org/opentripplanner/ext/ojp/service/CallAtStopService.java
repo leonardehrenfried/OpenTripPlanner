@@ -10,7 +10,7 @@ import org.opentripplanner.core.model.id.FeedScopedId;
 import org.opentripplanner.ext.ojp.mapping.StopEventResponseMapper.OptionalFeature;
 import org.opentripplanner.model.FeedInfo;
 import org.opentripplanner.model.TripTimeOnDate;
-import org.opentripplanner.street.api.nearbystop.NearbyStopFinder;
+import org.opentripplanner.street.api.nearbystop.CoordinateNearbyStopFinder;
 import org.opentripplanner.street.geometry.WgsCoordinate;
 import org.opentripplanner.transit.api.request.TripTimeOnDateRequest;
 import org.opentripplanner.transit.model.basic.TransitMode;
@@ -25,13 +25,13 @@ import org.opentripplanner.transit.service.TransitService;
 public class CallAtStopService {
 
   private final TransitService transitService;
-  private final NearbyStopFinder finder;
+  private final CoordinateNearbyStopFinder finder;
   /**
    * In order to avoid a DDOS attack we limit the number.
    */
   private final int MAX_DEPARTURES = 100;
 
-  public CallAtStopService(TransitService transitService, NearbyStopFinder finder) {
+  public CallAtStopService(TransitService transitService, CoordinateNearbyStopFinder finder) {
     this.transitService = transitService;
     this.finder = finder;
   }

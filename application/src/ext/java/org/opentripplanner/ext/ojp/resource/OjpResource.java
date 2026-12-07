@@ -20,7 +20,7 @@ import org.opentripplanner.place.nearbystopfinder.NearbyStopFinderFactory;
 import org.opentripplanner.routing.api.RoutingService;
 import org.opentripplanner.routing.api.request.RouteRequest;
 import org.opentripplanner.routing.linking.LinkingContextFactory;
-import org.opentripplanner.street.api.nearbystop.NearbyStopFinder;
+import org.opentripplanner.street.api.nearbystop.CoordinateNearbyStopFinder;
 import org.opentripplanner.street.graph.Graph;
 import org.opentripplanner.transit.service.TransitService;
 import org.slf4j.Logger;
@@ -56,7 +56,7 @@ public class OjpResource {
     @Context RouteRequest defaultRouteRequest,
     @Context RoutingService routingService
   ) {
-    NearbyStopFinder nearbyStopFinder = graph.hasStreets
+    CoordinateNearbyStopFinder nearbyStopFinder = graph.hasStreets
       ? NearbyStopFinderFactory.street(linkingContextFactory).build()
       : NearbyStopFinderFactory.straightLine(transitService::findRegularStopsByBoundingBox);
     var callAtStopService = new CallAtStopService(transitService, nearbyStopFinder);
