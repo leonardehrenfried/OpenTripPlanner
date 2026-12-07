@@ -16,6 +16,7 @@ import org.opentripplanner.street.api.path.ElevationChange;
 import org.opentripplanner.street.api.path.SerializableStreetPath;
 import org.opentripplanner.street.api.path.StreetLeg;
 import org.opentripplanner.street.api.path.StreetPath;
+import org.opentripplanner.street.api.path.VertexArrival;
 import org.opentripplanner.street.model.vertex.Vertex;
 import org.opentripplanner.street.service.streetdetails.StreetDetailsService;
 import org.opentripplanner.utils.tostring.ToStringBuilder;
@@ -23,7 +24,7 @@ import org.opentripplanner.utils.tostring.ToStringBuilder;
 /**
  * A ride on a flexible trip from one vertex to another. It is not part of the street network, but
  * it is a {@link StreetPath}, so that it can be combined with the walking paths before and after
- * it using {@link StreetPath#concat(StreetPath...)}.
+ * it using {@link StreetPath#concat(VertexArrival...)}.
  * <p>
  * It consists of a single {@link FlexStreetLeg}.
  */

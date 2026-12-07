@@ -1,7 +1,10 @@
 package org.opentripplanner.street.api.path;
 
+import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 import org.locationtech.jts.geom.LineString;
+import org.opentripplanner.core.model.basic.Cost;
 import org.opentripplanner.street.model.vertex.Vertex;
 import org.opentripplanner.street.path.CompositeStreetPath;
 import org.opentripplanner.street.path.EmptyStreetPath;
@@ -12,20 +15,44 @@ import org.opentripplanner.street.service.streetdetails.StreetDetailsService;
 /// To get the details of the path, split it into [StreetLeg]s using
 /// [#computeLegs(double, StreetDetailsService)].
 ///
-/// A path is also a [VertexArrival] at its last vertex whose [#toPath()] is free, so code which
-/// handles both arrivals of a search and ready-made paths, like access and egress, can treat them
-/// alike.
-public interface StreetPath extends VertexArrival {
+/// Use [VertexArrival#of(StreetPath)] where a path is needed as an arrival, like for a flex access
+/// or egress.
+public interface StreetPath {
   /// A path which is not the result of a street search, used when there is no street path, like
   /// for a stop found by a straight-line search. It has no edges, no vertices and no cost.
   StreetPath EMPTY = EmptyStreetPath.INSTANCE;
 
-  /// Combine paths or arrivals which follow each other in time into a single path, for example a
-  /// walk, a ride on a flexible trip and another walk. Each path must start where and when the previous one
-  /// ends.
+  /// Combine arrivals which follow each other in time into a single path, for example a walk, a
+  /// ride on a flexible trip and another walk. Each part must start where and when the previous
+  /// one ends.
   static StreetPath concat(VertexArrival... parts) {
     return new CompositeStreetPath(List.of(parts));
   }
+
+  /// The generalized cost (weight) of traversing the path.
+  Cost generalizedCost();
+
+  /// The time it takes to traverse the path, rounded up to whole seconds.
+  Duration duration();
+
+  /// The time the path starts, with millisecond precision.
+  Instant startTime();
+
+  /// The time the path ends, with millisecond precision.
+  Instant endTime();
+
+  /// The distance traversed along the path in meters.
+  double traversalDistance();
+
+  /// True if any part of the path is traversed by car.
+  boolean containsModeCar();
+
+  /// True if all edges are traversed on foot.
+  boolean containsOnlyWalkMode();
+
+  /// The edges of the path, without the states of the search, to be stored, like in a transfer.
+  /// Use [SerializableStreetPath#reTraverse] to get the full path again.
+  SerializableStreetPath toSerializable();
 
   /// The total elevation gained and lost along the path.
   ElevationChange elevationChange();
@@ -60,10 +87,4 @@ public interface StreetPath extends VertexArrival {
 
   /// The geometry of the path.
   LineString geometry();
-
-  /// A path is already chronological, so this returns the path itself.
-  @Override
-  default StreetPath toPath() {
-    return this;
-  }
 }

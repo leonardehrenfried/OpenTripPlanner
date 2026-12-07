@@ -3,7 +3,7 @@ package org.opentripplanner.place.nearbystopfinder;
 import java.util.List;
 import java.util.Set;
 import org.opentripplanner.place.api.NearbyStop;
-import org.opentripplanner.street.api.path.StreetPath;
+import org.opentripplanner.street.api.path.VertexArrival;
 import org.opentripplanner.street.model.vertex.TransitStopVertex;
 
 public class NearbyStopFactory {
@@ -20,7 +20,7 @@ public class NearbyStopFactory {
 
     return stopVertices
       .stream()
-      .map(s -> new NearbyStop(s.getId(), 0d, s, StreetPath.EMPTY))
+      .map(s -> new NearbyStop(s.getId(), 0d, s, VertexArrival.EMPTY))
       .toList();
   }
 }

@@ -7,7 +7,6 @@ import org.jspecify.annotations.Nullable;
 import org.opentripplanner.core.model.basic.Cost;
 import org.opentripplanner.core.model.id.FeedScopedId;
 import org.opentripplanner.street.api.path.SerializableStreetPath;
-import org.opentripplanner.street.api.path.StreetPath;
 import org.opentripplanner.street.api.path.VertexArrival;
 import org.opentripplanner.street.model.vertex.Vertex;
 import org.opentripplanner.street.path.DefaultVertexArrival;
@@ -35,7 +34,7 @@ public class NearbyStop implements Comparable<NearbyStop> {
 
   /**
    * The arrival of the street search at the stop, from the search origin, or
-   * {@link StreetPath#EMPTY} if the stop was not found by a street search.
+   * {@link VertexArrival#EMPTY} if the stop was not found by a street search.
    */
   private final VertexArrival arrival;
 
@@ -59,7 +58,7 @@ public class NearbyStop implements Comparable<NearbyStop> {
    * Create a NearbyStop which was not found by a street search, like with a straight-line search.
    */
   public NearbyStop(FeedScopedId stopId, double distance) {
-    this(stopId, distance, null, StreetPath.EMPTY);
+    this(stopId, distance, null, VertexArrival.EMPTY);
   }
 
   /**
@@ -155,7 +154,7 @@ public class NearbyStop implements Comparable<NearbyStop> {
 
   /**
    * The arrival of the street search at the stop, from the search origin, or
-   * {@link StreetPath#EMPTY} if the stop was not found by a street search. Reading its cost and
+   * {@link VertexArrival#EMPTY} if the stop was not found by a street search. Reading its cost and
    * duration is cheap.
    */
   public VertexArrival arrival() {
@@ -171,6 +170,6 @@ public class NearbyStop implements Comparable<NearbyStop> {
   }
 
   private boolean hasPath() {
-    return arrival != StreetPath.EMPTY;
+    return arrival != VertexArrival.EMPTY;
   }
 }
