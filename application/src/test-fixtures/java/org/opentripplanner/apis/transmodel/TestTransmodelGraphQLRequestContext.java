@@ -13,7 +13,7 @@ import org.opentripplanner.service.shape.ShapeService;
 import org.opentripplanner.service.vehicleparking.VehicleParkingService;
 import org.opentripplanner.service.vehiclerental.VehicleRentalService;
 import org.opentripplanner.street.api.path.SerializableStreetPath;
-import org.opentripplanner.street.api.nearbystop.CoordinateNearbyStopFinder;
+import org.opentripplanner.street.api.nearbystop.LinkingNearbyStopFinder;
 import org.opentripplanner.street.api.nearbystop.NearbyStop;
 import org.opentripplanner.street.graph.Graph;
 import org.opentripplanner.street.service.StreetLimitationParametersService;
@@ -150,7 +150,7 @@ public class TestTransmodelGraphQLRequestContext implements TransmodelGraphQLReq
   }
 
   @Override
-  public CoordinateNearbyStopFinder nearbyStopFinder() {
+  public LinkingNearbyStopFinder nearbyStopFinder() {
     return graph.hasStreets
       ? NearbyStopFinderFactory.streetFromCoordinate(linkingContextFactory)
       : NearbyStopFinderFactory.straightLine(transitService::findRegularStopsByBoundingBox);

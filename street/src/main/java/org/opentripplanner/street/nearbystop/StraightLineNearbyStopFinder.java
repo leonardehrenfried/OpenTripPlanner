@@ -8,7 +8,7 @@ import java.util.function.Function;
 import org.locationtech.jts.geom.Coordinate;
 import org.locationtech.jts.geom.Envelope;
 import org.opentripplanner.core.model.id.FeedScopedId;
-import org.opentripplanner.street.api.nearbystop.CoordinateNearbyStopFinder;
+import org.opentripplanner.street.api.nearbystop.LinkingNearbyStopFinder;
 import org.opentripplanner.street.api.nearbystop.NearbyStop;
 import org.opentripplanner.street.api.nearbystop.NearbyStopFinder;
 import org.opentripplanner.street.api.request.StreetSearchRequest;
@@ -17,7 +17,7 @@ import org.opentripplanner.street.geometry.WgsCoordinate;
 import org.opentripplanner.street.model.StreetMode;
 import org.opentripplanner.street.model.vertex.Vertex;
 
-public class StraightLineNearbyStopFinder implements NearbyStopFinder, CoordinateNearbyStopFinder {
+public class StraightLineNearbyStopFinder implements NearbyStopFinder, LinkingNearbyStopFinder {
 
   /**
    * The default walk speed of the routing request preferences, used to turn the duration limit

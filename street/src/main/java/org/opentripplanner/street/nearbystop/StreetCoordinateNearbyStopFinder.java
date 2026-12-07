@@ -5,7 +5,7 @@ import static java.util.Objects.requireNonNull;
 import java.util.List;
 import org.locationtech.jts.geom.Coordinate;
 import org.opentripplanner.street.api.nearbystop.CoordinateLinker;
-import org.opentripplanner.street.api.nearbystop.CoordinateNearbyStopFinder;
+import org.opentripplanner.street.api.nearbystop.LinkingNearbyStopFinder;
 import org.opentripplanner.street.api.nearbystop.NearbyStop;
 import org.opentripplanner.street.api.request.StreetSearchRequest;
 import org.opentripplanner.street.linking.TemporaryVerticesContainer;
@@ -14,7 +14,7 @@ import org.opentripplanner.street.search.strategy.DominanceFunctions;
 
 /// Finds the stops within a walking distance of a coordinate, using the street network. The
 /// coordinate is linked to the street graph for the duration of the search.
-public class StreetCoordinateNearbyStopFinder implements CoordinateNearbyStopFinder {
+public class StreetCoordinateNearbyStopFinder implements LinkingNearbyStopFinder {
 
   private final CoordinateLinker coordinateLinker;
   private final Runnable timeoutCheck;

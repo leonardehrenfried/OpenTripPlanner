@@ -10,7 +10,7 @@ import org.opentripplanner.street.model.vertex.Vertex;
  * Interface for finding nearby stops from a given vertex. It is used by access and egress searches,
  * and in transfer generation.
  * <p>
- * To find the stops around a coordinate, use a {@link CoordinateNearbyStopFinder}.
+ * To find the stops around a coordinate, use a {@link LinkingNearbyStopFinder}.
  */
 public interface NearbyStopFinder {
   /**

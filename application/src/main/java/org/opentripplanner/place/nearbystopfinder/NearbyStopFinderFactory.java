@@ -6,7 +6,7 @@ import org.locationtech.jts.geom.Envelope;
 import org.opentripplanner.framework.application.OTPFeature;
 import org.opentripplanner.framework.application.OTPRequestTimeoutException;
 import org.opentripplanner.street.api.nearbystop.CoordinateLinker;
-import org.opentripplanner.street.api.nearbystop.CoordinateNearbyStopFinder;
+import org.opentripplanner.street.api.nearbystop.LinkingNearbyStopFinder;
 import org.opentripplanner.street.nearbystop.StraightLineNearbyStopFinder;
 import org.opentripplanner.street.nearbystop.StreetCoordinateNearbyStopFinder;
 import org.opentripplanner.street.nearbystop.StreetNearbyStopFinder;
@@ -28,7 +28,7 @@ public final class NearbyStopFinderFactory {
 
   /// A finder searching the street graph from a coordinate, which `coordinateLinker` links to the
   /// graph.
-  public static CoordinateNearbyStopFinder streetFromCoordinate(CoordinateLinker coordinateLinker) {
+  public static LinkingNearbyStopFinder streetFromCoordinate(CoordinateLinker coordinateLinker) {
     return new StreetCoordinateNearbyStopFinder(
       coordinateLinker,
       OTPRequestTimeoutException::checkForTimeout

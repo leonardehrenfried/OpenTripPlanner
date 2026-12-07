@@ -13,7 +13,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.opentripplanner.core.model.id.FeedScopedId;
 import org.opentripplanner.place.nearbystopfinder.NearbyStopFinderFactory;
-import org.opentripplanner.street.api.nearbystop.CoordinateNearbyStopFinder;
+import org.opentripplanner.street.api.nearbystop.LinkingNearbyStopFinder;
 import org.opentripplanner.street.api.nearbystop.NearbyStop;
 import org.opentripplanner.street.geometry.WgsCoordinate;
 import org.opentripplanner.street.model.StreetMode;
@@ -30,7 +30,7 @@ import org.opentripplanner.transit.service.ArrivalDeparture;
 class CallAtStopServiceTest {
 
   private final TransitTestEnvironmentBuilder envBuilder = TransitTestEnvironment.of();
-  private static final CoordinateNearbyStopFinder NEARBY_STOP_FINDER =
+  private static final LinkingNearbyStopFinder NEARBY_STOP_FINDER =
     NearbyStopFinderFactory.straightLine(e -> List.of());
 
   private static final String STOP_A_ID = "A";
@@ -93,7 +93,7 @@ class CallAtStopServiceTest {
 
   @Test
   void coordinates() {
-    CoordinateNearbyStopFinder finder = (coordinate, radiusMeters) -> {
+    LinkingNearbyStopFinder finder = (coordinate, radiusMeters) -> {
       var state = TestStateBuilder.ofWalking().streetEdge().build();
       return List.of(
         new NearbyStop(STOP_A.getId(), 100, state.getVertex(), DefaultVertexArrival.of(state))
