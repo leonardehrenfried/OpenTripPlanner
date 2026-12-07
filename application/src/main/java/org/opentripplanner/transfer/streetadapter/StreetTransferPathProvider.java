@@ -76,7 +76,7 @@ public class StreetTransferPathProvider implements TransferPathProvider<NearbySt
         transitRepository.getSiteRepository()::findRegularStops
       );
     }
-    return NearbyStopFinderFactory.street(null).build();
+    return NearbyStopFinderFactory.street().build();
   }
 
   /**

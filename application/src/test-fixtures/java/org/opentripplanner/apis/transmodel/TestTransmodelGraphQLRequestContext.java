@@ -145,7 +145,7 @@ public class TestTransmodelGraphQLRequestContext implements TransmodelGraphQLReq
   @Override
   public CoordinateNearbyStopFinder nearbyStopFinder() {
     return graph.hasStreets
-      ? NearbyStopFinderFactory.street(linkingContextFactory).build()
+      ? NearbyStopFinderFactory.streetFromCoordinate(linkingContextFactory)
       : NearbyStopFinderFactory.straightLine(transitService::findRegularStopsByBoundingBox);
   }
 }

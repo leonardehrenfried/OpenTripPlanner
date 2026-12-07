@@ -81,7 +81,7 @@ class StreetNearbyStopFinderTest extends GraphRoutingTest {
 
   @Test
   void findClosestStopsByCoordinate() {
-    var nearbyStopFinder = NearbyStopFinderFactory.street(linkingContextFactory).build();
+    var nearbyStopFinder = NearbyStopFinderFactory.streetFromCoordinate(linkingContextFactory);
     var ns1 = new NearbyStop(stopA.getId(), 0, null, null);
     var ns2 = new NearbyStop(stopB.getId(), 100, null, null);
     var coordinate = ORIGIN.asJtsCoordinate();
@@ -95,7 +95,7 @@ class StreetNearbyStopFinderTest extends GraphRoutingTest {
   void testIsolatedStop() {
     var durationLimit = Duration.ofMinutes(10);
     var maxStopCount = 0;
-    var finder = NearbyStopFinderFactory.street(linkingContextFactory).build();
+    var finder = NearbyStopFinderFactory.street().build();
 
     var nearbyStops = finder.findNearbyStops(
       isolatedStop,
@@ -115,7 +115,7 @@ class StreetNearbyStopFinderTest extends GraphRoutingTest {
   void testMultipleStops() {
     var durationLimit = Duration.ofMinutes(10);
     var maxStopCount = 0;
-    var finder = NearbyStopFinderFactory.street(linkingContextFactory).build();
+    var finder = NearbyStopFinderFactory.street().build();
 
     var sortedNearbyStops = sort(
       finder.findNearbyStops(
@@ -139,7 +139,7 @@ class StreetNearbyStopFinderTest extends GraphRoutingTest {
   void testMaxStopCount() {
     var durationLimit = Duration.ofMinutes(10);
     var maxStopCount = 2;
-    var finder = NearbyStopFinderFactory.street(linkingContextFactory).build();
+    var finder = NearbyStopFinderFactory.street().build();
 
     var sortedNearbyStops = sort(
       finder.findNearbyStops(
@@ -167,7 +167,7 @@ class StreetNearbyStopFinderTest extends GraphRoutingTest {
       .withWalk(w -> w.withSpeed(1.0))
       .build();
 
-    var finder = NearbyStopFinderFactory.street(linkingContextFactory).build();
+    var finder = NearbyStopFinderFactory.street().build();
     var sortedNearbyStops = sort(
       finder.findNearbyStops(stopA, request, StreetMode.WALK, false, durationLimit, maxStopCount)
     );
@@ -182,9 +182,7 @@ class StreetNearbyStopFinderTest extends GraphRoutingTest {
     var durationLimit = Duration.ofMinutes(10);
     var maxStopCount = 0;
     Set<FeedScopedId> ignore = Set.of(stopA.getId(), stopB.getId());
-    var finder = NearbyStopFinderFactory.street(linkingContextFactory)
-      .withIgnoreStops(ignore)
-      .build();
+    var finder = NearbyStopFinderFactory.street().withIgnoreStops(ignore).build();
 
     var sortedNearbyStops = sort(
       finder.findNearbyStops(
@@ -207,9 +205,7 @@ class StreetNearbyStopFinderTest extends GraphRoutingTest {
     var durationLimit = Duration.ofMinutes(10);
     var maxStopCount = 1;
     Set<FeedScopedId> ignore = Set.of(stopA.getId(), stopB.getId());
-    var finder = NearbyStopFinderFactory.street(linkingContextFactory)
-      .withIgnoreStops(ignore)
-      .build();
+    var finder = NearbyStopFinderFactory.street().withIgnoreStops(ignore).build();
 
     var sortedNearbyStops = sort(
       finder.findNearbyStops(

@@ -63,7 +63,7 @@ class StreetNearbyStopFinderMultipleLinksTest extends GraphRoutingTest {
     // Max-stop-count should work correctly even though there are multiple links B <-> stopB
     var durationLimit = Duration.ofMinutes(10);
     var maxStopCount = 3;
-    var finder = NearbyStopFinderFactory.street(null).build();
+    var finder = NearbyStopFinderFactory.street().build();
 
     var sortedNearbyStops = sort(
       finder.findNearbyStops(

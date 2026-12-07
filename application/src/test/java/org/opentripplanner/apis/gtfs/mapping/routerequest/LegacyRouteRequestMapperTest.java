@@ -107,7 +107,7 @@ class LegacyRouteRequestMapperTest implements PlanTestConstants {
       ),
       SchemaFactory.createSchemaWithDefaultInjection(routeRequest),
       new StreetNearbyPlaceFinder(linkingContextFactory),
-      NearbyStopFinderFactory.street(linkingContextFactory).build(),
+      NearbyStopFinderFactory.streetFromCoordinate(linkingContextFactory),
       routeRequest,
       null
     );

@@ -60,7 +60,7 @@ public class AccessEgressRouter {
     var originVertices = accessOrEgress.isAccess()
       ? linkingContext.findVertices(request.from())
       : linkingContext.findVertices(request.to());
-    var streetAccessEgress = NearbyStopFinderFactory.street(null)
+    var streetAccessEgress = NearbyStopFinderFactory.street()
       .withIgnoreStops(ignoreStops)
       .withExtensionRequestContexts(extensionRequestContexts)
       .build()

@@ -54,7 +54,7 @@ public class TriasResource {
   ) {
     var zoneId = triasApiParameters.timeZone().orElse(transitService.getTimeZone());
     CoordinateNearbyStopFinder nearbyStopFinder = graph.hasStreets
-      ? NearbyStopFinderFactory.street(linkingContextFactory).build()
+      ? NearbyStopFinderFactory.streetFromCoordinate(linkingContextFactory)
       : NearbyStopFinderFactory.straightLine(transitService::findRegularStopsByBoundingBox);
     var service = new CallAtStopService(transitService, nearbyStopFinder);
     var idMapper = idMapper(triasApiParameters);

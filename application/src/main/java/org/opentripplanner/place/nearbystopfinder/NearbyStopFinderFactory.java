@@ -2,12 +2,13 @@ package org.opentripplanner.place.nearbystopfinder;
 
 import java.util.Collection;
 import java.util.function.Function;
-import org.jspecify.annotations.Nullable;
 import org.locationtech.jts.geom.Envelope;
 import org.opentripplanner.framework.application.OTPFeature;
 import org.opentripplanner.framework.application.OTPRequestTimeoutException;
 import org.opentripplanner.street.api.nearbystop.CoordinateLinker;
+import org.opentripplanner.street.api.nearbystop.CoordinateNearbyStopFinder;
 import org.opentripplanner.street.nearbystop.StraightLineNearbyStopFinder;
+import org.opentripplanner.street.nearbystop.StreetCoordinateNearbyStopFinder;
 import org.opentripplanner.street.nearbystop.StreetNearbyStopFinder;
 import org.opentripplanner.transit.model.site.RegularStop;
 
@@ -18,12 +19,20 @@ public final class NearbyStopFinderFactory {
 
   private NearbyStopFinderFactory() {}
 
-  /// A finder searching the street graph. `coordinateLinker` may be `null` if stops are only
-  /// searched from vertices.
-  public static StreetNearbyStopFinder.Builder street(@Nullable CoordinateLinker coordinateLinker) {
-    return StreetNearbyStopFinder.of(coordinateLinker)
+  /// A finder searching the street graph from vertices.
+  public static StreetNearbyStopFinder.Builder street() {
+    return StreetNearbyStopFinder.of()
       .withAreaStops(OTPFeature.FlexRouting.isOn())
       .withTimeoutCheck(OTPRequestTimeoutException::checkForTimeout);
+  }
+
+  /// A finder searching the street graph from a coordinate, which `coordinateLinker` links to the
+  /// graph.
+  public static CoordinateNearbyStopFinder streetFromCoordinate(CoordinateLinker coordinateLinker) {
+    return new StreetCoordinateNearbyStopFinder(
+      coordinateLinker,
+      OTPRequestTimeoutException::checkForTimeout
+    );
   }
 
   /// A finder using the straight-line distance to the regular stops returned by `queryNearbyStops`.

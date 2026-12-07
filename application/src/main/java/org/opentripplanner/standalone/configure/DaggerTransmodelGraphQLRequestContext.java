@@ -113,7 +113,7 @@ final class DaggerTransmodelGraphQLRequestContext implements TransmodelGraphQLRe
   public synchronized CoordinateNearbyStopFinder nearbyStopFinder() {
     if (nearbyStopFinder == null) {
       nearbyStopFinder = factory.graph().hasStreets
-        ? NearbyStopFinderFactory.street(factory.linkingContextFactory()).build()
+        ? NearbyStopFinderFactory.streetFromCoordinate(factory.linkingContextFactory())
         : NearbyStopFinderFactory.straightLine(
             factory.transitService()::findRegularStopsByBoundingBox
           );
