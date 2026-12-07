@@ -171,7 +171,7 @@ final class DefaultTransferSearch implements TransferSearch<StreetTransferPath> 
       .reTraverse(streetSearchRequest)
       .map(p ->
         new PathCriteria(
-          CostLimit.toRaptorCostWholeSeconds(p.generalizedCost().toSeconds()),
+          CostLimit.toRaptorCostWholeSeconds(p.generalizedCost().toCentiSeconds() / 100.0),
           (int) p.duration().toSeconds()
         )
       );

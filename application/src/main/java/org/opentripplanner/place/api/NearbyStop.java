@@ -4,6 +4,7 @@ import java.time.Duration;
 import java.util.Locale;
 import java.util.Objects;
 import org.jspecify.annotations.Nullable;
+import org.opentripplanner.core.model.basic.Cost;
 import org.opentripplanner.core.model.id.FeedScopedId;
 import org.opentripplanner.street.api.path.StreetPath;
 import org.opentripplanner.street.api.path.StreetSearchResult;
@@ -88,9 +89,16 @@ public class NearbyStop implements Comparable<NearbyStop> {
   @Override
   public int compareTo(NearbyStop that) {
     if (this.hasPath()) {
-      return this.result.generalizedCost().toSeconds() - that.result.generalizedCost().toSeconds();
+      // Compare whole seconds, truncated, so that nearly equal costs are a tie
+      return (
+        wholeSeconds(this.result.generalizedCost()) - wholeSeconds(that.result.generalizedCost())
+      );
     }
     return (int) this.distance - (int) that.distance;
+  }
+
+  private static int wholeSeconds(Cost cost) {
+    return cost.toCentiSeconds() / 100;
   }
 
   /**
