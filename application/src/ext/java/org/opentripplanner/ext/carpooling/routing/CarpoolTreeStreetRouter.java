@@ -14,7 +14,7 @@ import org.opentripplanner.street.api.request.StreetSearchRequest;
 import org.opentripplanner.street.model.StreetMode;
 import org.opentripplanner.street.model.edge.Edge;
 import org.opentripplanner.street.model.vertex.Vertex;
-import org.opentripplanner.street.path.DefaultStreetSearchResult;
+import org.opentripplanner.street.path.DefaultVertexArrival;
 import org.opentripplanner.street.search.StreetSearchBuilder;
 import org.opentripplanner.street.search.state.State;
 import org.opentripplanner.street.search.strategy.DominanceFunctions;
@@ -314,7 +314,7 @@ public class CarpoolTreeStreetRouter implements CarpoolRouter {
     @Override
     public StreetPath path() {
       if (path == null) {
-        path = DefaultStreetSearchResult.of(arrival).toPath();
+        path = DefaultVertexArrival.of(arrival).toPath();
       }
       return path;
     }

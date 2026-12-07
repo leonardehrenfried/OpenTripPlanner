@@ -116,9 +116,9 @@ public class FlexDirectPathFactory {
     }
 
     // The street search continues along the egress path after the flex ride
-    var egressPath = AbstractFlexTemplate.streetSearchResult(accessNearbyStop).continueSearchAfter(
+    var egressPath = AbstractFlexTemplate.vertexArrival(accessNearbyStop).continueSearchAfter(
       flexPath.duration(),
-      egress.result()
+      egress.arrival()
     );
 
     if (egressPath.isEmpty()) {

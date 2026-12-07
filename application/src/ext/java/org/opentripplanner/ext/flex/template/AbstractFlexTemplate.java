@@ -14,9 +14,9 @@ import org.opentripplanner.ext.flex.path.FlexStreetPath;
 import org.opentripplanner.ext.flex.trip.FlexTrip;
 import org.opentripplanner.place.api.NearbyStop;
 import org.opentripplanner.street.api.path.StreetPath;
-import org.opentripplanner.street.api.path.StreetSearchResult;
+import org.opentripplanner.street.api.path.VertexArrival;
 import org.opentripplanner.street.model.vertex.Vertex;
-import org.opentripplanner.street.path.DefaultStreetSearchResult;
+import org.opentripplanner.street.path.DefaultVertexArrival;
 import org.opentripplanner.transfer.regular.model.PathTransfer;
 import org.opentripplanner.transit.model.site.RegularStop;
 import org.opentripplanner.transit.model.site.StopLocation;
@@ -173,16 +173,16 @@ abstract class AbstractFlexTemplate {
    */
   protected abstract StreetPath combinePaths(
     FlexStreetPath flexPath,
-    @Nullable StreetSearchResult transferPath
+    @Nullable VertexArrival transferPath
   );
 
   /**
-   * The result of the street search which found the access/egress stop, so the search can be
+   * The arrival of the street search which found the access/egress stop, so the search can be
    * continued after the flex ride.
    */
-  protected static DefaultStreetSearchResult streetSearchResult(NearbyStop nearbyStop) {
-    if (nearbyStop.result() instanceof DefaultStreetSearchResult result) {
-      return result;
+  protected static DefaultVertexArrival vertexArrival(NearbyStop nearbyStop) {
+    if (nearbyStop.arrival() instanceof DefaultVertexArrival arrival) {
+      return arrival;
     }
     throw new IllegalStateException(
       "The flex access/egress stop %s was not found by a street search.".formatted(
@@ -204,10 +204,10 @@ abstract class AbstractFlexTemplate {
       return null;
     }
 
-    StreetSearchResult traversedTransferPath = null;
+    VertexArrival traversedTransferPath = null;
     if (transferPath != null) {
       // The street search continues along the transfer path after the flex ride
-      traversedTransferPath = streetSearchResult(accessEgress)
+      traversedTransferPath = vertexArrival(accessEgress)
         .continueSearchAfter(flexPath.duration(), transferPath)
         .orElse(null);
       if (traversedTransferPath == null) {

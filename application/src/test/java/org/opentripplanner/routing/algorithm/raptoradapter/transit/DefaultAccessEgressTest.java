@@ -14,6 +14,9 @@ import org.opentripplanner.raptor.spi.RaptorCostConverter;
 import org.opentripplanner.routing.cost.CostLimit;
 import org.opentripplanner.street.api.path.TestVertexArrivalBuilder;
 import org.opentripplanner.street.api.path.VertexArrival;
+import org.opentripplanner.street.path.DefaultVertexArrival;
+import org.opentripplanner.street.search.state.State;
+import org.opentripplanner.street.search.state.TestStateBuilder;
 
 class DefaultAccessEgressTest {
 
@@ -94,11 +97,14 @@ class DefaultAccessEgressTest {
 
   @Test
   void arrivesWithRentedVehicleFromStation() {
-    assertFalse(subject.streetPath().arrivesWithRentedVehicleFromStation());
+    var walkState = TestStateBuilder.ofWalking().streetEdge().build();
+    assertFalse(accessEgress(walkState).streetPath().arrivesWithRentedVehicleFromStation());
     var rentalState = TestStateBuilder.ofCarRental().streetEdge().pickUpCarFromStation().build();
-    assertTrue(
-      new DefaultAccessEgress(0, rentalState).streetPath().arrivesWithRentedVehicleFromStation()
-    );
+    assertTrue(accessEgress(rentalState).streetPath().arrivesWithRentedVehicleFromStation());
+  }
+
+  private static DefaultAccessEgress accessEgress(State state) {
+    return new DefaultAccessEgress(0, DefaultVertexArrival.of(state));
   }
 
   @Test
@@ -107,8 +113,8 @@ class DefaultAccessEgressTest {
     var subject = new DefaultAccessEgress(0, walk);
     assertTrue(subject.isWalkOnly());
 
-    var carRental = TestVertexArrivalBuilder.ofCarRental().build();
-    subject = new DefaultAccessEgress(0, carRental);
+    var car = TestVertexArrivalBuilder.ofDriving().build();
+    subject = new DefaultAccessEgress(0, car);
     assertFalse(subject.isWalkOnly());
   }
 

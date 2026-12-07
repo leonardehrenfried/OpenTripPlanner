@@ -4,7 +4,6 @@ import org.opentripplanner.ext.flex.FlexAccessEgress;
 import org.opentripplanner.framework.model.TimeAndCost;
 import org.opentripplanner.model.StopTime;
 import org.opentripplanner.raptor.spi.RaptorConstants;
-import org.opentripplanner.street.path.DefaultVertexArrival;
 
 /**
  * This class is used to adapt the FlexAccessEgress into a time-dependent multi-leg

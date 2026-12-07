@@ -28,7 +28,7 @@ import org.opentripplanner.street.service.streetdetails.StreetDetailsService;
 /// A [StreetPath] backed by the states of a street search, in chronological order.
 ///
 /// The path is always chronological: the states of an arriveBy search are reversed before the path
-/// is created, see [DefaultStreetSearchResult#toPath()].
+/// is created, see [DefaultVertexArrival#toPath()].
 ///
 /// A path may have no states, see [#withoutStates()], for example when it is stored in the graph as
 /// part of a transfer. The states are also not serialized. A path without states only offers what

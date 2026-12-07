@@ -1,19 +1,21 @@
 package org.opentripplanner.street.api.path;
 
 import java.time.Duration;
+import java.time.Instant;
 import org.opentripplanner.core.model.basic.Cost;
 
-/// Builds a [VertexArrival] for tests, with the given values instead of running a street search.
+/// Builds a [VertexArrival] for tests, with the given values instead of running a street
+/// search.
 ///
-/// The arrival has no path: [VertexArrival#toPath()] throws. Use the arrival of a real search,
-/// like `DefaultVertexArrival.of(state)`, if the test needs the path.
+/// The arrival has no path: [VertexArrival#toPath()] and [VertexArrival#withoutStates()]
+/// throw. Use the arrival of a real search, like `DefaultVertexArrival.of(state)`, if the test
+/// needs the path.
 public class TestVertexArrivalBuilder {
 
   private Duration duration = Duration.ZERO;
   private Cost generalizedCost = Cost.ZERO;
   private boolean containsModeCar = false;
   private boolean containsOnlyWalkMode = true;
-  private boolean rentingVehicleFromStation = false;
 
   private TestVertexArrivalBuilder() {}
 
@@ -27,13 +29,6 @@ public class TestVertexArrivalBuilder {
     var builder = new TestVertexArrivalBuilder();
     builder.containsModeCar = true;
     builder.containsOnlyWalkMode = false;
-    return builder;
-  }
-
-  /// An arrival with a car rented from a station.
-  public static TestVertexArrivalBuilder ofCarRental() {
-    var builder = ofDriving();
-    builder.rentingVehicleFromStation = true;
     return builder;
   }
 
@@ -52,7 +47,6 @@ public class TestVertexArrivalBuilder {
     var generalizedCost = this.generalizedCost;
     var containsModeCar = this.containsModeCar;
     var containsOnlyWalkMode = this.containsOnlyWalkMode;
-    var rentingVehicleFromStation = this.rentingVehicleFromStation;
     return new VertexArrival() {
       @Override
       public Cost generalizedCost() {
@@ -62,6 +56,21 @@ public class TestVertexArrivalBuilder {
       @Override
       public Duration duration() {
         return duration;
+      }
+
+      @Override
+      public Instant startTime() {
+        return Instant.EPOCH;
+      }
+
+      @Override
+      public Instant endTime() {
+        return Instant.EPOCH.plus(duration);
+      }
+
+      @Override
+      public double traversalDistance() {
+        return 0;
       }
 
       @Override
@@ -75,12 +84,12 @@ public class TestVertexArrivalBuilder {
       }
 
       @Override
-      public boolean isRentingVehicleFromStation() {
-        return rentingVehicleFromStation;
+      public StreetPath toPath() {
+        throw new UnsupportedOperationException("A test arrival has no path");
       }
 
       @Override
-      public StreetPath toPath() {
+      public StreetPath withoutStates() {
         throw new UnsupportedOperationException("A test arrival has no path");
       }
 

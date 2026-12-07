@@ -118,7 +118,7 @@ class AccessEgressPenaltyDecoratorTest {
   private static RoutingAccessEgress ofCarRental(int duration) {
     return new DefaultAccessEgress(
       1,
-      TestVertexArrivalBuilder.ofCarRental()
+      TestVertexArrivalBuilder.ofDriving()
         .withDurationSeconds(duration)
         .withGeneralizedCost(Cost.costOfSeconds(236_551))
         .build()

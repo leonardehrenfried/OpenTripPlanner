@@ -10,7 +10,7 @@ import org.opentripplanner.ext.flex.path.FlexStreetPath;
 import org.opentripplanner.ext.flex.trip.FlexTrip;
 import org.opentripplanner.place.api.NearbyStop;
 import org.opentripplanner.street.api.path.StreetPath;
-import org.opentripplanner.street.api.path.StreetSearchResult;
+import org.opentripplanner.street.api.path.VertexArrival;
 import org.opentripplanner.street.model.vertex.Vertex;
 import org.opentripplanner.transfer.regular.model.PathTransfer;
 import org.opentripplanner.transit.model.site.RegularStop;
@@ -89,17 +89,14 @@ class FlexEgressTemplate extends AbstractFlexTemplate {
       serviceDate,
       flexPath,
       flexParameters,
-      accessEgress.result().startTime().minusSeconds(flexPath.durationSeconds),
+      accessEgress.arrival().startTime().minusSeconds(flexPath.durationSeconds),
       true
     );
   }
 
-  protected StreetPath combinePaths(
-    FlexStreetPath flexPath,
-    @Nullable StreetSearchResult transferPath
-  ) {
+  protected StreetPath combinePaths(FlexStreetPath flexPath, @Nullable VertexArrival transferPath) {
     return transferPath == null
-      ? StreetPath.concat(flexPath, accessEgress.result())
-      : StreetPath.concat(transferPath, flexPath, accessEgress.result());
+      ? StreetPath.concat(flexPath, accessEgress.arrival())
+      : StreetPath.concat(transferPath, flexPath, accessEgress.arrival());
   }
 }
