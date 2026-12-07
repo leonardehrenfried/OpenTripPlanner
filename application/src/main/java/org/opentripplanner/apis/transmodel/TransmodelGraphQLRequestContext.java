@@ -10,7 +10,7 @@ import org.opentripplanner.routing.services.TransitAlertService;
 import org.opentripplanner.service.shape.ShapeService;
 import org.opentripplanner.service.vehicleparking.VehicleParkingService;
 import org.opentripplanner.service.vehiclerental.VehicleRentalService;
-import org.opentripplanner.street.api.nearbystop.CoordinateNearbyStopFinder;
+import org.opentripplanner.street.api.nearbystop.LinkingNearbyStopFinder;
 import org.opentripplanner.street.api.nearbystop.NearbyStop;
 import org.opentripplanner.street.graph.Graph;
 import org.opentripplanner.street.service.StreetLimitationParametersService;
@@ -61,5 +61,5 @@ public interface TransmodelGraphQLRequestContext {
 
   NearbyPlaceFinder nearbyPlaceFinder();
 
-  CoordinateNearbyStopFinder nearbyStopFinder();
+  LinkingNearbyStopFinder nearbyStopFinder();
 }

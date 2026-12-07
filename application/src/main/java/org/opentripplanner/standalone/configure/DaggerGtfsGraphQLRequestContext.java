@@ -14,7 +14,7 @@ import org.opentripplanner.service.realtimevehicles.RealtimeVehicleService;
 import org.opentripplanner.service.shape.ShapeService;
 import org.opentripplanner.service.vehicleparking.VehicleParkingService;
 import org.opentripplanner.service.vehiclerental.VehicleRentalService;
-import org.opentripplanner.street.api.nearbystop.CoordinateNearbyStopFinder;
+import org.opentripplanner.street.api.nearbystop.LinkingNearbyStopFinder;
 import org.opentripplanner.street.api.nearbystop.NearbyStop;
 import org.opentripplanner.transfer.regular.FlexTransferService;
 import org.opentripplanner.transit.service.TransitService;
@@ -28,7 +28,7 @@ final class DaggerGtfsGraphQLRequestContext implements GtfsGraphQLRequestContext
 
   private final RequestScopedFactory factory;
   private NearbyPlaceFinder nearbyPlaceFinder;
-  private CoordinateNearbyStopFinder nearbyStopFinder;
+  private LinkingNearbyStopFinder nearbyStopFinder;
 
   DaggerGtfsGraphQLRequestContext(RequestScopedFactory factory) {
     this.factory = factory;
@@ -98,7 +98,7 @@ final class DaggerGtfsGraphQLRequestContext implements GtfsGraphQLRequestContext
   }
 
   @Override
-  public synchronized CoordinateNearbyStopFinder nearbyStopFinder() {
+  public synchronized LinkingNearbyStopFinder nearbyStopFinder() {
     if (nearbyStopFinder == null) {
       nearbyStopFinder = factory.graph().hasStreets
         ? NearbyStopFinderFactory.streetFromCoordinate(factory.linkingContextFactory())

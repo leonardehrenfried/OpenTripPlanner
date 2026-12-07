@@ -11,7 +11,7 @@ import org.opentripplanner.service.realtimevehicles.RealtimeVehicleService;
 import org.opentripplanner.service.shape.ShapeService;
 import org.opentripplanner.service.vehicleparking.VehicleParkingService;
 import org.opentripplanner.service.vehiclerental.VehicleRentalService;
-import org.opentripplanner.street.api.nearbystop.CoordinateNearbyStopFinder;
+import org.opentripplanner.street.api.nearbystop.LinkingNearbyStopFinder;
 import org.opentripplanner.street.api.nearbystop.NearbyStop;
 import org.opentripplanner.transfer.regular.FlexTransferService;
 import org.opentripplanner.transit.service.TransitService;
@@ -34,7 +34,7 @@ public record TestGtfsGraphQLRequestContext(
   RealtimeVehicleService realTimeVehicleService,
   GraphQLSchema schema,
   NearbyPlaceFinder nearbyPlaceFinder,
-  CoordinateNearbyStopFinder nearbyStopFinder,
+  LinkingNearbyStopFinder nearbyStopFinder,
   RouteRequest defaultRouteRequest,
   RefetchItineraryService refetchItineraryService
 ) implements GtfsGraphQLRequestContext {}

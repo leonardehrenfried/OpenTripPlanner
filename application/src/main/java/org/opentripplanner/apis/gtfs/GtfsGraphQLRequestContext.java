@@ -11,7 +11,7 @@ import org.opentripplanner.service.realtimevehicles.RealtimeVehicleService;
 import org.opentripplanner.service.shape.ShapeService;
 import org.opentripplanner.service.vehicleparking.VehicleParkingService;
 import org.opentripplanner.service.vehiclerental.VehicleRentalService;
-import org.opentripplanner.street.api.nearbystop.CoordinateNearbyStopFinder;
+import org.opentripplanner.street.api.nearbystop.LinkingNearbyStopFinder;
 import org.opentripplanner.street.api.nearbystop.NearbyStop;
 import org.opentripplanner.transfer.regular.FlexTransferService;
 import org.opentripplanner.transit.service.TransitService;
@@ -54,7 +54,7 @@ public interface GtfsGraphQLRequestContext {
 
   NearbyPlaceFinder nearbyPlaceFinder();
 
-  CoordinateNearbyStopFinder nearbyStopFinder();
+  LinkingNearbyStopFinder nearbyStopFinder();
 
   /**
    * Returns a clone of the default route request. The clone is necessary because one HTTP request
