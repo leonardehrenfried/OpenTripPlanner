@@ -4,7 +4,6 @@ import java.time.Duration;
 import java.util.Collection;
 import java.util.List;
 import org.jspecify.annotations.Nullable;
-import org.locationtech.jts.geom.Coordinate;
 import org.opentripplanner.ext.flex.FlexIndex;
 import org.opentripplanner.street.api.nearbystop.NearbyStop;
 import org.opentripplanner.street.api.nearbystop.NearbyStopFinder;
@@ -57,13 +56,6 @@ public class PatternConsideringNearbyStopFinder implements NearbyStopFinder {
     }
     this.filter = builder.build();
     this.delegateNearbyStopFinder = delegateNearbyStopFinder;
-  }
-
-  @Override
-  public List<NearbyStop> findNearbyStops(Coordinate coordinate, double radiusMeters) {
-    throw new UnsupportedOperationException(
-      "This method is currently unsupported for this implementation."
-    );
   }
 
   @Override

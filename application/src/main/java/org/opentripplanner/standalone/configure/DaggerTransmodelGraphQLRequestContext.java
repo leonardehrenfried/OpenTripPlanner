@@ -13,8 +13,8 @@ import org.opentripplanner.routing.services.TransitAlertService;
 import org.opentripplanner.service.shape.ShapeService;
 import org.opentripplanner.service.vehicleparking.VehicleParkingService;
 import org.opentripplanner.service.vehiclerental.VehicleRentalService;
+import org.opentripplanner.street.api.nearbystop.CoordinateNearbyStopFinder;
 import org.opentripplanner.street.api.nearbystop.NearbyStop;
-import org.opentripplanner.street.api.nearbystop.NearbyStopFinder;
 import org.opentripplanner.street.graph.Graph;
 import org.opentripplanner.street.service.StreetLimitationParametersService;
 import org.opentripplanner.street.service.streetdetails.StreetDetailsService;
@@ -29,7 +29,7 @@ final class DaggerTransmodelGraphQLRequestContext implements TransmodelGraphQLRe
 
   private final RequestScopedFactory factory;
   private NearbyPlaceFinder nearbyPlaceFinder;
-  private NearbyStopFinder nearbyStopFinder;
+  private CoordinateNearbyStopFinder nearbyStopFinder;
 
   DaggerTransmodelGraphQLRequestContext(RequestScopedFactory factory) {
     this.factory = factory;
@@ -110,7 +110,7 @@ final class DaggerTransmodelGraphQLRequestContext implements TransmodelGraphQLRe
   }
 
   @Override
-  public synchronized NearbyStopFinder nearbyStopFinder() {
+  public synchronized CoordinateNearbyStopFinder nearbyStopFinder() {
     if (nearbyStopFinder == null) {
       nearbyStopFinder = factory.graph().hasStreets
         ? NearbyStopFinderFactory.street(factory.linkingContextFactory()).build()

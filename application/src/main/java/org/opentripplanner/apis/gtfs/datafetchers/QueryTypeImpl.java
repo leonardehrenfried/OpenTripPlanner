@@ -72,8 +72,8 @@ import org.opentripplanner.service.vehiclerental.VehicleRentalService;
 import org.opentripplanner.service.vehiclerental.model.VehicleRentalPlace;
 import org.opentripplanner.service.vehiclerental.model.VehicleRentalStation;
 import org.opentripplanner.service.vehiclerental.model.VehicleRentalVehicle;
+import org.opentripplanner.street.api.nearbystop.CoordinateNearbyStopFinder;
 import org.opentripplanner.street.api.nearbystop.NearbyStop;
-import org.opentripplanner.street.api.nearbystop.NearbyStopFinder;
 import org.opentripplanner.transit.model.basic.TransitMode;
 import org.opentripplanner.transit.model.network.Route;
 import org.opentripplanner.transit.model.network.TripPattern;
@@ -1072,7 +1072,7 @@ public class QueryTypeImpl implements GraphQLDataFetchers.GraphQLQueryType {
     return environment.<GtfsGraphQLRequestContext>getContext().nearbyPlaceFinder();
   }
 
-  private NearbyStopFinder getNearbyStopFinder(DataFetchingEnvironment environment) {
+  private CoordinateNearbyStopFinder getNearbyStopFinder(DataFetchingEnvironment environment) {
     return environment.<GtfsGraphQLRequestContext>getContext().nearbyStopFinder();
   }
 

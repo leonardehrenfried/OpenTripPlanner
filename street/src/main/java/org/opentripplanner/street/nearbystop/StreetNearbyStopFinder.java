@@ -16,6 +16,7 @@ import org.opentripplanner.astar.strategy.DurationSkipEdgeStrategy;
 import org.opentripplanner.astar.strategy.MaxCountTerminationStrategy;
 import org.opentripplanner.core.model.id.FeedScopedId;
 import org.opentripplanner.street.api.nearbystop.CoordinateLinker;
+import org.opentripplanner.street.api.nearbystop.CoordinateNearbyStopFinder;
 import org.opentripplanner.street.api.nearbystop.NearbyStop;
 import org.opentripplanner.street.api.nearbystop.NearbyStopFinder;
 import org.opentripplanner.street.api.request.StreetSearchRequest;
@@ -30,7 +31,7 @@ import org.opentripplanner.street.search.StreetSearchBuilder;
 import org.opentripplanner.street.search.state.State;
 import org.opentripplanner.street.search.strategy.DominanceFunctions;
 
-public class StreetNearbyStopFinder implements NearbyStopFinder {
+public class StreetNearbyStopFinder implements NearbyStopFinder, CoordinateNearbyStopFinder {
 
   @Nullable
   private final CoordinateLinker coordinateLinker;

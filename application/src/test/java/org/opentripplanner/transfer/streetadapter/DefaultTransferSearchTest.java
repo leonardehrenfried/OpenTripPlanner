@@ -344,10 +344,5 @@ class DefaultTransferSearchTest {
       this.durationLimit = durationLimit;
       return stops;
     }
-
-    @Override
-    public List<NearbyStop> findNearbyStops(Coordinate coordinate, double radiusMeters) {
-      throw new UnsupportedOperationException();
-    }
   }
 }
