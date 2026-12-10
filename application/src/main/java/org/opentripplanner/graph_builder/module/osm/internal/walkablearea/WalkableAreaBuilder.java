@@ -15,7 +15,6 @@ import org.locationtech.jts.geom.Geometry;
 import org.locationtech.jts.geom.Polygon;
 import org.locationtech.jts.geom.prep.PreparedPolygon;
 import org.opentripplanner.astar.model.ShortestPathTree;
-import org.opentripplanner.astar.spi.SkipEdgeStrategy;
 import org.opentripplanner.core.model.i18n.I18NString;
 import org.opentripplanner.framework.application.OTPRequestTimeoutException;
 import org.opentripplanner.graph_builder.issue.api.DataImportIssueStore;
@@ -49,7 +48,9 @@ import org.opentripplanner.street.model.edge.StreetEdge;
 import org.opentripplanner.street.model.vertex.IntersectionVertex;
 import org.opentripplanner.street.model.vertex.OsmVertex;
 import org.opentripplanner.street.model.vertex.Vertex;
+import org.opentripplanner.street.search.SearchLabel;
 import org.opentripplanner.street.search.StreetSearchBuilder;
+import org.opentripplanner.street.search.StreetSkipEdgeStrategy;
 import org.opentripplanner.street.search.state.State;
 import org.opentripplanner.street.search.strategy.DominanceFunctions;
 import org.opentripplanner.street.service.osminfo.OsmInfoGraphBuildRepository;
@@ -663,9 +664,9 @@ public class WalkableAreaBuilder {
 
   // ---- Inner types -------------------------------------------------------------------
 
-  record ListedEdgesOnly(Set<Edge> edges) implements SkipEdgeStrategy<State, Edge> {
+  record ListedEdgesOnly(Set<Edge> edges) implements StreetSkipEdgeStrategy {
     @Override
-    public boolean shouldSkipEdge(State current, Edge edge) {
+    public boolean shouldSkip(SearchLabel current, Edge edge) {
       return !edges.contains(edge);
     }
   }

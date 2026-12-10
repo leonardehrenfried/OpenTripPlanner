@@ -1,8 +1,6 @@
 package org.opentripplanner.ext.carpooling.street;
 
 import java.time.Duration;
-import org.opentripplanner.astar.strategy.ComposingSkipEdgeStrategy;
-import org.opentripplanner.astar.strategy.DurationSkipEdgeStrategy;
 import org.opentripplanner.framework.application.OTPRequestTimeoutException;
 import org.opentripplanner.street.api.path.StreetPath;
 import org.opentripplanner.street.api.request.StreetSearchRequest;
@@ -10,6 +8,7 @@ import org.opentripplanner.street.model.StreetMode;
 import org.opentripplanner.street.model.vertex.Vertex;
 import org.opentripplanner.street.search.EuclideanRemainingWeightHeuristic;
 import org.opentripplanner.street.search.StreetSearchBuilder;
+import org.opentripplanner.street.search.StreetSkipEdgeStrategy;
 import org.opentripplanner.street.search.strategy.DominanceFunctions;
 import org.opentripplanner.street.service.StreetLimitationParametersService;
 import org.slf4j.Logger;
@@ -52,9 +51,8 @@ public class CarpoolStreetRouter implements CarpoolRouter {
       .withPreStartHook(OTPRequestTimeoutException::checkForTimeout)
       .withHeuristic(new EuclideanRemainingWeightHeuristic(streetLimitationParametersService))
       .withSkipEdgeStrategy(
-        new ComposingSkipEdgeStrategy<>(
-          TraversalScope.withOwnLinkingOf(fromVertex, toVertex),
-          new DurationSkipEdgeStrategy<>(maxTripDuration)
+        TraversalScope.withOwnLinkingOf(fromVertex, toVertex).or(
+          StreetSkipEdgeStrategy.maxDuration(maxTripDuration)
         )
       )
       .withDominanceFunction(new DominanceFunctions.MinimumWeight())

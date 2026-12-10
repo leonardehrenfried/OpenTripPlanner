@@ -97,8 +97,8 @@ class CarpoolTreeStreetRouterTest extends GraphRoutingTest {
       new TargetReach(Map.of(vertexB, SEARCH_LIMIT))
     );
 
-    assertNotNull(tree.getState(vertexB));
-    assertNull(tree.getState(vertexD), "nothing later than B is expanded");
+    assertNotNull(tree.durationAt(vertexB));
+    assertNull(tree.durationAt(vertexD), "nothing later than B is expanded");
   }
 
   @Test
@@ -110,7 +110,7 @@ class CarpoolTreeStreetRouterTest extends GraphRoutingTest {
       new TargetReach(Map.of(vertexB, SEARCH_LIMIT, vertexDisconnected, SEARCH_LIMIT))
     );
 
-    assertNotNull(tree.getState(vertexD), "Z might still be reached within the limit");
+    assertNotNull(tree.durationAt(vertexD), "Z might still be reached within the limit");
   }
 
   @Test

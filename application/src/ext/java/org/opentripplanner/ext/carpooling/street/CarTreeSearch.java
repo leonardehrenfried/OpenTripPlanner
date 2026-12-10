@@ -2,17 +2,13 @@ package org.opentripplanner.ext.carpooling.street;
 
 import java.time.Duration;
 import org.jspecify.annotations.Nullable;
-import org.opentripplanner.astar.model.ShortestPathTree;
-import org.opentripplanner.astar.spi.SkipEdgeStrategy;
-import org.opentripplanner.astar.strategy.ComposingSkipEdgeStrategy;
-import org.opentripplanner.astar.strategy.DurationSkipEdgeStrategy;
 import org.opentripplanner.framework.application.OTPRequestTimeoutException;
 import org.opentripplanner.street.api.request.StreetSearchRequest;
 import org.opentripplanner.street.model.StreetMode;
-import org.opentripplanner.street.model.edge.Edge;
 import org.opentripplanner.street.model.vertex.Vertex;
 import org.opentripplanner.street.search.StreetSearchBuilder;
-import org.opentripplanner.street.search.state.State;
+import org.opentripplanner.street.search.StreetSearchTree;
+import org.opentripplanner.street.search.StreetSkipEdgeStrategy;
 import org.opentripplanner.street.search.strategy.DominanceFunctions;
 
 /** The car search that builds a shortest-path tree. */
@@ -24,18 +20,18 @@ public final class CarTreeSearch {
    * A car shortest-path tree from {@code root}, or to it when {@code reverse}. Nothing is expanded
    * past {@code searchLimit}, nor where {@code alsoSkip}, if given, skips.
    */
-  public static ShortestPathTree<State, Edge, Vertex> carTree(
+  public static StreetSearchTree carTree(
     Vertex root,
     boolean reverse,
     Duration searchLimit,
-    @Nullable SkipEdgeStrategy<State, Edge> alsoSkip
+    @Nullable StreetSkipEdgeStrategy alsoSkip
   ) {
     var streetSearchRequest = reverse
       ? StreetSearchRequest.of().withMode(StreetMode.CAR).withArriveBy(true).build()
       : StreetSearchRequest.of().withMode(StreetMode.CAR).build();
-    SkipEdgeStrategy<State, Edge> skipEdgeStrategy = new DurationSkipEdgeStrategy<>(searchLimit);
+    var skipEdgeStrategy = StreetSkipEdgeStrategy.maxDuration(searchLimit);
     if (alsoSkip != null) {
-      skipEdgeStrategy = new ComposingSkipEdgeStrategy<>(skipEdgeStrategy, alsoSkip);
+      skipEdgeStrategy = skipEdgeStrategy.or(alsoSkip);
     }
     var builder = StreetSearchBuilder.of()
       .withPreStartHook(OTPRequestTimeoutException::checkForTimeout)
@@ -44,9 +40,9 @@ public final class CarTreeSearch {
       .withRequest(streetSearchRequest);
 
     if (reverse) {
-      return builder.withTo(root).getShortestPathTree();
+      return builder.withTo(root).getSearchTree();
     }
 
-    return builder.withFrom(root).getShortestPathTree();
+    return builder.withFrom(root).getSearchTree();
   }
 }

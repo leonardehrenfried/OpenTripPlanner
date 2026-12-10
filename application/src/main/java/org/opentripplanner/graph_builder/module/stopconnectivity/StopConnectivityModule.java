@@ -4,7 +4,6 @@ import java.time.Duration;
 import java.util.Objects;
 import java.util.function.IntSupplier;
 import org.jspecify.annotations.Nullable;
-import org.opentripplanner.astar.strategy.DurationTerminationStrategy;
 import org.opentripplanner.graph_builder.issue.api.DataImportIssueStore;
 import org.opentripplanner.graph_builder.issues.IsolatedStop;
 import org.opentripplanner.graph_builder.model.GraphBuilderModule;
@@ -13,6 +12,7 @@ import org.opentripplanner.street.graph.Graph;
 import org.opentripplanner.street.model.StreetMode;
 import org.opentripplanner.street.model.vertex.TransitStopVertex;
 import org.opentripplanner.street.search.StreetSearchBuilder;
+import org.opentripplanner.street.search.StreetTerminationStrategy;
 import org.opentripplanner.utils.collection.StreamUtils;
 import org.opentripplanner.utils.logging.ProgressTracker;
 import org.slf4j.Logger;
@@ -93,7 +93,7 @@ public class StopConnectivityModule implements GraphBuilderModule {
       // check below never considers a state to be allowing DURATION minutes of walking.
       // Therefore, we add a minute to make sure that we really cross the duration limit. We then
       // hard-terminate the search at DURATION+1m.
-      .withTerminationStrategy(new DurationTerminationStrategy(DURATION.plusMinutes(1)))
+      .withTerminationStrategy(StreetTerminationStrategy.maxDuration(DURATION.plusMinutes(1)))
       .getShortestPathTree();
 
     long maxWalk_s = 0;

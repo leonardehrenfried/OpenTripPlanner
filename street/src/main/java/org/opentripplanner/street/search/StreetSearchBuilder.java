@@ -11,8 +11,6 @@ import org.opentripplanner.astar.AStarBuilder;
 import org.opentripplanner.astar.model.ShortestPathTree;
 import org.opentripplanner.astar.spi.DominanceFunction;
 import org.opentripplanner.astar.spi.RemainingWeightHeuristic;
-import org.opentripplanner.astar.spi.SearchTerminationStrategy;
-import org.opentripplanner.astar.spi.SkipEdgeStrategy;
 import org.opentripplanner.astar.spi.TraverseVisitor;
 import org.opentripplanner.street.api.path.StreetPath;
 import org.opentripplanner.street.api.request.StreetSearchRequest;
@@ -78,8 +76,9 @@ public class StreetSearchBuilder {
     return this;
   }
 
-  public StreetSearchBuilder withSkipEdgeStrategy(SkipEdgeStrategy<State, Edge> skipEdgeStrategy) {
-    aStarBuilder.withSkipEdgeStrategy(skipEdgeStrategy);
+  /// The search doesn't traverse the edges which `skipEdgeStrategy` skips.
+  public StreetSearchBuilder withSkipEdgeStrategy(StreetSkipEdgeStrategy skipEdgeStrategy) {
+    aStarBuilder.withSkipEdgeStrategy(skipEdgeStrategy::shouldSkip);
     return this;
   }
 
@@ -88,10 +87,11 @@ public class StreetSearchBuilder {
     return this;
   }
 
+  /// The search stops once `terminationStrategy` says so.
   public StreetSearchBuilder withTerminationStrategy(
-    SearchTerminationStrategy<State> terminationStrategy
+    StreetTerminationStrategy terminationStrategy
   ) {
-    aStarBuilder.withTerminationStrategy(terminationStrategy);
+    aStarBuilder.withTerminationStrategy(terminationStrategy::shouldTerminate);
     return this;
   }
 
@@ -112,6 +112,11 @@ public class StreetSearchBuilder {
   /// Run the search returning the shortestPathTree
   public ShortestPathTree<State, Edge, Vertex> getShortestPathTree() {
     return buildAstar().getShortestPathTree();
+  }
+
+  /// Run the search, returning its arrivals at all the vertices it has reached
+  public StreetSearchTree getSearchTree() {
+    return new StreetSearchTree(getShortestPathTree());
   }
 
   /// Run the street search, returning all paths found

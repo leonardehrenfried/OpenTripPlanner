@@ -5,10 +5,6 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import org.jspecify.annotations.Nullable;
 import org.locationtech.jts.geom.Coordinate;
-import org.opentripplanner.astar.spi.SearchTerminationStrategy;
-import org.opentripplanner.astar.spi.SkipEdgeStrategy;
-import org.opentripplanner.astar.strategy.ComposingSkipEdgeStrategy;
-import org.opentripplanner.astar.strategy.DurationSkipEdgeStrategy;
 import org.opentripplanner.framework.application.OTPRequestTimeoutException;
 import org.opentripplanner.street.api.path.StreetPath;
 import org.opentripplanner.street.api.request.StreetSearchRequest;
@@ -17,10 +13,10 @@ import org.opentripplanner.street.model.StreetMode;
 import org.opentripplanner.street.model.edge.Edge;
 import org.opentripplanner.street.model.edge.StreetEdge;
 import org.opentripplanner.street.model.vertex.Vertex;
-import org.opentripplanner.street.path.DefaultStreetPath;
 import org.opentripplanner.street.search.StreetSearchBuilder;
+import org.opentripplanner.street.search.StreetSkipEdgeStrategy;
+import org.opentripplanner.street.search.StreetTerminationStrategy;
 import org.opentripplanner.street.search.TraverseMode;
-import org.opentripplanner.street.search.state.State;
 import org.opentripplanner.street.search.strategy.DominanceFunctions;
 
 /**
@@ -144,13 +140,13 @@ public final class CarReachableVertexSnapper {
       }
     }
 
-    // A* has no "first match" mode: the termination strategy is the predicate, invoked per state in
-    // cost order, so the first accepted vertex is the cheapest. It returns only a boolean, so the
-    // winning state is stashed in foundRef.
-    State[] foundRef = new State[1];
-    SearchTerminationStrategy<State> terminator = state -> {
-      if (canSnapTo(state.getVertex(), permanentOnly, scope)) {
-        foundRef[0] = state;
+    // A* has no "first match" mode: the termination strategy is the predicate, invoked per vertex
+    // in cost order, so the first accepted vertex is the cheapest. It returns only a boolean, so the
+    // winning vertex is stashed in foundRef.
+    Vertex[] foundRef = new Vertex[1];
+    StreetTerminationStrategy terminator = current -> {
+      if (canSnapTo(current.getVertex(), permanentOnly, scope)) {
+        foundRef[0] = current.getVertex();
         return true;
       }
       return false;
@@ -164,9 +160,7 @@ public final class CarReachableVertexSnapper {
     var builder = StreetSearchBuilder.of()
       .withPreStartHook(OTPRequestTimeoutException::checkForTimeout)
       .withRequest(request)
-      .withSkipEdgeStrategy(
-        new ComposingSkipEdgeStrategy<>(scope, new DurationSkipEdgeStrategy<>(maxWalk))
-      )
+      .withSkipEdgeStrategy(scope.or(StreetSkipEdgeStrategy.maxDuration(maxWalk)))
       .withDominanceFunction(new DominanceFunctions.MinimumWeight())
       .withTerminationStrategy(terminator);
     // Reverse search starts from toVertices, forward from fromVertices.
@@ -175,19 +169,18 @@ public final class CarReachableVertexSnapper {
     } else {
       builder = builder.withFrom(vertexToSnap);
     }
-    builder.run();
+    var tree = builder.getSearchTree();
 
-    State best = foundRef[0];
+    Vertex best = foundRef[0];
     if (best == null) {
       return null;
     }
 
-    var path = new DefaultStreetPath(best);
-    // A zero-duration path means the snap landed on a zero-cost temporary hop — no real walk.
-    if (path.duration().isZero()) {
-      return new SnapResult(best.getVertex(), null);
+    // A zero-duration walk means the snap landed on a zero-cost temporary hop — no real walk.
+    if (tree.durationAt(best).isZero()) {
+      return new SnapResult(best, null);
     }
-    return new SnapResult(best.getVertex(), path);
+    return new SnapResult(best, tree.pathAt(best));
   }
 
   /**
@@ -224,7 +217,7 @@ public final class CarReachableVertexSnapper {
    * direction) and the reachability probe pass. Both pre-filters run first, rejecting most vertices
    * without routing.
    */
-  private boolean computeCarReachable(Vertex vertex, SkipEdgeStrategy<State, Edge> skipEdges) {
+  private boolean computeCarReachable(Vertex vertex, StreetSkipEdgeStrategy skipEdges) {
     return (
       anyStreetEdgeAllowsCar(vertex.getOutgoing()) &&
       anyStreetEdgeAllowsCar(vertex.getIncoming()) &&
@@ -239,18 +232,14 @@ public final class CarReachableVertexSnapper {
    * {@code true}. Terminates as soon as one is far enough; a stranded vertex only exhausts its
    * small pocket.
    */
-  private boolean probeEscapes(
-    Vertex origin,
-    boolean arriveBy,
-    SkipEdgeStrategy<State, Edge> skipEdges
-  ) {
+  private boolean probeEscapes(Vertex origin, boolean arriveBy, StreetSkipEdgeStrategy skipEdges) {
     Coordinate originCoordinate = origin.getCoordinate();
     boolean[] escaped = new boolean[1];
-    SearchTerminationStrategy<State> terminator = state -> {
+    StreetTerminationStrategy terminator = current -> {
       if (
         SphericalDistanceLibrary.fastDistance(
           originCoordinate,
-          state.getVertex().getCoordinate()
+          current.getVertex().getCoordinate()
         ) >= minCarEscapeMeters
       ) {
         escaped[0] = true;

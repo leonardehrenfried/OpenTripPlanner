@@ -1,0 +1,31 @@
+package org.opentripplanner.street.search;
+
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.time.Duration;
+import org.junit.jupiter.api.Test;
+
+class StreetSkipEdgeStrategyTest {
+
+  private static final StreetSkipEdgeStrategy NEVER = (_, _) -> false;
+  private static final StreetSkipEdgeStrategy ALWAYS = (_, _) -> true;
+
+  @Test
+  void maxDuration() {
+    var strategy = StreetSkipEdgeStrategy.maxDuration(Duration.ofMinutes(10));
+
+    assertFalse(strategy.shouldSkip(new TestSearchLabel(0), null));
+    assertFalse(strategy.shouldSkip(new TestSearchLabel(600), null));
+    assertTrue(strategy.shouldSkip(new TestSearchLabel(601), null));
+  }
+
+  @Test
+  void orSkipsIfEitherSkips() {
+    var label = new TestSearchLabel(0);
+
+    assertFalse(NEVER.or(NEVER).shouldSkip(label, null));
+    assertTrue(NEVER.or(ALWAYS).shouldSkip(label, null));
+    assertTrue(ALWAYS.or(NEVER).shouldSkip(label, null));
+  }
+}

@@ -4,13 +4,12 @@ import java.time.Duration;
 import java.util.HashMap;
 import java.util.Map;
 import org.jspecify.annotations.Nullable;
-import org.opentripplanner.astar.model.ShortestPathTree;
-import org.opentripplanner.astar.spi.SkipEdgeStrategy;
 import org.opentripplanner.street.api.path.StreetPath;
 import org.opentripplanner.street.model.edge.Edge;
 import org.opentripplanner.street.model.vertex.Vertex;
-import org.opentripplanner.street.path.DefaultStreetPath;
-import org.opentripplanner.street.search.state.State;
+import org.opentripplanner.street.search.SearchLabel;
+import org.opentripplanner.street.search.StreetSearchTree;
+import org.opentripplanner.street.search.StreetSkipEdgeStrategy;
 import org.opentripplanner.utils.collection.Pair;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -99,8 +98,9 @@ public class CarpoolTreeStreetRouter implements CarpoolRouter {
       return null;
     }
 
-    var arrival = tree.getState(isReverse ? from : to);
-    var segment = arrival == null ? null : new TreeSegment(from, to, arrival);
+    var end = isReverse ? from : to;
+    var duration = tree.durationAt(end);
+    var segment = duration == null ? null : new TreeSegment(from, to, duration, tree, end);
     segmentCache.put(key, segment);
     return segment;
   }
@@ -120,7 +120,7 @@ public class CarpoolTreeStreetRouter implements CarpoolRouter {
 
     private final boolean reverse;
     private final Map<Vertex, Registration> registrations = new HashMap<>();
-    private final Map<Vertex, ShortestPathTree<State, Edge, Vertex>> trees = new HashMap<>();
+    private final Map<Vertex, StreetSearchTree> trees = new HashMap<>();
 
     Trees(boolean reverse) {
       this.reverse = reverse;
@@ -140,7 +140,7 @@ public class CarpoolTreeStreetRouter implements CarpoolRouter {
 
     /** The tree of {@code root}, or {@code null} if the vertex was not registered. */
     @Nullable
-    ShortestPathTree<State, Edge, Vertex> get(Vertex root) {
+    StreetSearchTree get(Vertex root) {
       var tree = trees.get(root);
       if (tree != null) {
         return tree;
@@ -173,7 +173,7 @@ public class CarpoolTreeStreetRouter implements CarpoolRouter {
    * than what the targets still need is expanded, and a target that has been reached needs no more
    * than the time it was reached at. A later state cannot lead to an earlier arrival.
    */
-  static final class TargetReach implements SkipEdgeStrategy<State, Edge> {
+  static final class TargetReach implements StreetSkipEdgeStrategy {
 
     private final Map<Vertex, Long> needed = new HashMap<>();
     private long bound;
@@ -184,7 +184,7 @@ public class CarpoolTreeStreetRouter implements CarpoolRouter {
     }
 
     @Override
-    public boolean shouldSkipEdge(State current, Edge edge) {
+    public boolean shouldSkip(SearchLabel current, Edge edge) {
       long elapsed = current.getElapsedTimeSeconds();
       var stillNeeded = needed.get(current.getVertex());
       if (stillNeeded != null && elapsed < stillNeeded) {
@@ -200,36 +200,39 @@ public class CarpoolTreeStreetRouter implements CarpoolRouter {
   }
 
   /**
-   * A segment answered from a shortest-path tree. {@code arrival} is the tree's state at the end of
-   * the segment that is not the tree's root: the segment's {@code to} for a forward tree, its
-   * {@code from} for a reverse tree. The state's elapsed time is the segment's duration; walking
-   * its back pointers yields the path, which {@link StreetPath} puts in chronological order for
-   * both search directions.
+   * A segment answered from a shortest-path tree. {@code end} is the end of the segment that is not
+   * the tree's root: the segment's {@code to} for a forward tree, its {@code from} for a reverse
+   * tree. The path is only built when it is asked for, in chronological order for both search
+   * directions.
    */
   static final class TreeSegment implements RoutedSegment {
 
     private final Vertex from;
     private final Vertex to;
-    private final State arrival;
+    private final Duration duration;
+    private final StreetSearchTree tree;
+    private final Vertex end;
 
     @Nullable
     private StreetPath path;
 
-    TreeSegment(Vertex from, Vertex to, State arrival) {
+    TreeSegment(Vertex from, Vertex to, Duration duration, StreetSearchTree tree, Vertex end) {
       this.from = from;
       this.to = to;
-      this.arrival = arrival;
+      this.duration = duration;
+      this.tree = tree;
+      this.end = end;
     }
 
     @Override
     public int durationSeconds() {
-      return (int) arrival.getElapsedTimeSeconds();
+      return (int) duration.toSeconds();
     }
 
     @Override
     public StreetPath path() {
       if (path == null) {
-        path = new DefaultStreetPath(arrival);
+        path = tree.pathAt(end);
       }
       return path;
     }

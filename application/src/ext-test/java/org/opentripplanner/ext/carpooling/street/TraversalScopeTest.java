@@ -107,17 +107,17 @@ class TraversalScopeTest extends GraphRoutingTest {
       var foreignTemporaryEdge = firstEdge(hub[0].getOutgoing(), e -> e instanceof TemporaryEdge);
 
       // The state is unused by the predicate, which decides on the edge alone.
-      assertFalse(scope.shouldSkipEdge(null, permanentEdge), "Permanent edges are in every scope");
+      assertFalse(scope.shouldSkip(null, permanentEdge), "Permanent edges are in every scope");
       assertFalse(
-        scope.shouldSkipEdge(null, ownTemporaryEdge),
+        scope.shouldSkip(null, ownTemporaryEdge),
         "Without its own linking a temporary vertex could not reach the permanent graph"
       );
       assertTrue(
-        scope.shouldSkipEdge(null, foreignTemporaryEdge),
+        scope.shouldSkip(null, foreignTemporaryEdge),
         "A foreign linking's mode-blind edges must never be crossed"
       );
       assertTrue(
-        TraversalScope.STATIC_GRAPH.shouldSkipEdge(null, ownTemporaryEdge),
+        TraversalScope.STATIC_GRAPH.shouldSkip(null, ownTemporaryEdge),
         "The static graph admits no temporary edge, not even an own one"
       );
     }

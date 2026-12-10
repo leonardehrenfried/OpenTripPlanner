@@ -8,13 +8,13 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
 import org.locationtech.jts.geom.Coordinate;
-import org.opentripplanner.astar.spi.SkipEdgeStrategy;
 import org.opentripplanner.street.geometry.SphericalDistanceLibrary;
 import org.opentripplanner.street.model.edge.Edge;
 import org.opentripplanner.street.model.edge.TemporaryEdge;
 import org.opentripplanner.street.model.vertex.TemporaryVertex;
 import org.opentripplanner.street.model.vertex.Vertex;
-import org.opentripplanner.street.search.state.State;
+import org.opentripplanner.street.search.SearchLabel;
+import org.opentripplanner.street.search.StreetSkipEdgeStrategy;
 
 /**
  * The portion of the street graph a search may traverse: the permanent graph, optionally plus the
@@ -31,7 +31,7 @@ import org.opentripplanner.street.search.state.State;
  * vertices' own linkings, which a search departing from a temporary vertex needs in order to reach
  * the permanent graph at all.
  */
-public final class TraversalScope implements SkipEdgeStrategy<State, Edge> {
+public final class TraversalScope implements StreetSkipEdgeStrategy {
 
   /** The permanent graph alone; every temporary edge is excluded. */
   static final TraversalScope STATIC_GRAPH = new TraversalScope(Set.of());
@@ -65,7 +65,7 @@ public final class TraversalScope implements SkipEdgeStrategy<State, Edge> {
    * Skips the temporary edges outside this scope: those with neither endpoint in its own linking.
    */
   @Override
-  public boolean shouldSkipEdge(State current, Edge edge) {
+  public boolean shouldSkip(SearchLabel current, Edge edge) {
     return (
       edge instanceof TemporaryEdge &&
       !ownTemporaryVertices.contains(edge.getFromVertex()) &&
