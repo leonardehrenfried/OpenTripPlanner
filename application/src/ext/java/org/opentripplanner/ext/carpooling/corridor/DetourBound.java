@@ -2,11 +2,9 @@ package org.opentripplanner.ext.carpooling.corridor;
 
 import java.time.Duration;
 import org.locationtech.jts.geom.Envelope;
-import org.opentripplanner.astar.spi.SkipEdgeStrategy;
 import org.opentripplanner.street.geometry.SphericalDistanceLibrary;
-import org.opentripplanner.street.model.edge.Edge;
 import org.opentripplanner.street.model.vertex.Vertex;
-import org.opentripplanner.street.search.state.State;
+import org.opentripplanner.street.search.StreetSkipEdgeStrategy;
 
 /**
  * The bound on a detour through a point {@code v} on a driver leg from {@code a} to {@code b}: the
@@ -83,7 +81,7 @@ public final class DetourBound {
    * leg's start, a reverse search at its end; the vertex an edge leads to is its from-vertex in a
    * reverse search.
    */
-  SkipEdgeStrategy<State, Edge> skipEdgeStrategy(boolean reverse) {
+  StreetSkipEdgeStrategy skipEdgeStrategy(boolean reverse) {
     if (reverse) {
       return (current, edge) ->
         !mayPassThroughBefore(current.getElapsedTimeSeconds(), edge.getFromVertex());

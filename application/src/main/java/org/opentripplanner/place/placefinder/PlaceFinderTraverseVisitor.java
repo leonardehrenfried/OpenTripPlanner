@@ -5,7 +5,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
-import org.opentripplanner.astar.spi.SkipEdgeStrategy;
 import org.opentripplanner.astar.spi.TraverseVisitor;
 import org.opentripplanner.core.model.id.FeedScopedId;
 import org.opentripplanner.place.api.PatternAtStop;
@@ -18,6 +17,7 @@ import org.opentripplanner.street.model.edge.Edge;
 import org.opentripplanner.street.model.vertex.TransitStopVertex;
 import org.opentripplanner.street.model.vertex.VehicleParkingEntranceVertex;
 import org.opentripplanner.street.model.vertex.Vertex;
+import org.opentripplanner.street.search.StreetSkipEdgeStrategy;
 import org.opentripplanner.street.search.state.State;
 import org.opentripplanner.transit.model.basic.TransitMode;
 import org.opentripplanner.transit.model.network.TripPattern;
@@ -129,7 +129,7 @@ class PlaceFinderTraverseVisitor implements TraverseVisitor<State, Edge> {
    *         until the distance of the place that is furthest away. This is to account for the fact
    *         that the a star does not traverse edges ordered by distance.
    */
-  SkipEdgeStrategy<State, Edge> getSkipEdgeStrategy() {
+  StreetSkipEdgeStrategy getSkipEdgeStrategy() {
     return (current, edge) -> {
       double furthestDistance = radiusMeters;
 

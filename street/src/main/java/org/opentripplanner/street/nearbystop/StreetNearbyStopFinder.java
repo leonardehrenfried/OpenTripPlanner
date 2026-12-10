@@ -8,8 +8,6 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
-import org.opentripplanner.astar.strategy.DurationSkipEdgeStrategy;
-import org.opentripplanner.astar.strategy.MaxCountTerminationStrategy;
 import org.opentripplanner.core.model.id.FeedScopedId;
 import org.opentripplanner.street.api.nearbystop.NearbyStop;
 import org.opentripplanner.street.api.nearbystop.NearbyStopFinder;
@@ -19,7 +17,10 @@ import org.opentripplanner.street.model.edge.ExtensionRequestContext;
 import org.opentripplanner.street.model.vertex.TemporaryStreetLocation;
 import org.opentripplanner.street.model.vertex.TransitStopVertex;
 import org.opentripplanner.street.model.vertex.Vertex;
+import org.opentripplanner.street.search.SearchLabel;
 import org.opentripplanner.street.search.StreetSearchBuilder;
+import org.opentripplanner.street.search.StreetSkipEdgeStrategy;
+import org.opentripplanner.street.search.StreetTerminationStrategy;
 import org.opentripplanner.street.search.state.State;
 import org.opentripplanner.street.search.strategy.DominanceFunctions;
 
@@ -116,7 +117,7 @@ public class StreetNearbyStopFinder implements NearbyStopFinder {
 
     var streetSearch = StreetSearchBuilder.of()
       .withPreStartHook(timeoutCheck)
-      .withSkipEdgeStrategy(new DurationSkipEdgeStrategy<>(durationLimit))
+      .withSkipEdgeStrategy(StreetSkipEdgeStrategy.maxDuration(durationLimit))
       .withDominanceFunction(new DominanceFunctions.MinimumWeight())
       .withTraverseVisitor(visitor)
       .withRequest(
@@ -131,7 +132,7 @@ public class StreetNearbyStopFinder implements NearbyStopFinder {
 
     if (maxStopCount > 0) {
       streetSearch.withTerminationStrategy(
-        new MaxCountTerminationStrategy<>(maxStopCount, this::hasReachedStop)
+        StreetTerminationStrategy.maxCount(maxStopCount, this::hasReachedStop)
       );
     }
 
@@ -164,14 +165,14 @@ public class StreetNearbyStopFinder implements NearbyStopFinder {
    * <p>
    * This is important because there can be cases where states that cannot actually board the
    * vehicle can dominate those that can thereby leading to zero found stops when this predicate is
-   * used with the {@link MaxCountTerminationStrategy}.
+   * used with {@link StreetTerminationStrategy#maxCount}.
    * <p>
    * An example of this would be an egress/reverse search with a very high walk reluctance where
    * the states that speculatively rent a vehicle move the walk states down the A* priority queue
    * until the required number of stops are reached to abort the search, leading to zero egress
    * results.
    */
-  private boolean hasReachedStop(State state) {
+  private boolean hasReachedStop(SearchLabel state) {
     var vertex = state.getVertex();
     if (vertex instanceof TransitStopVertex tsv && state.isFinal()) {
       return !ignoreStops.contains(tsv.getId());
