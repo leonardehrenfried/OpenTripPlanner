@@ -1,6 +1,9 @@
 package org.opentripplanner.astar;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
@@ -63,6 +66,39 @@ class AStarTest {
 
     assertEquals(15, state.getWeight());
     assertEquals(to, state.getVertex());
+  }
+
+  @Test
+  void terminatedByTerminationStrategy() {
+    var vA = vertex("A");
+    var vB = vertex("B");
+    var vC = vertex("C");
+
+    edges(vA, vB, 10);
+    edges(vB, vC, 10);
+
+    var tree = TestAStarBuilder.ofDefault(vA, vC)
+      .withTerminationStrategy(state -> state.getVertex() == vA)
+      .build()
+      .getShortestPathTree();
+
+    assertTrue(tree.isTerminated());
+    assertNull(tree.getState(vC));
+  }
+
+  @Test
+  void notTerminatedWhenReachingTheGoal() {
+    var vA = vertex("A");
+    var vB = vertex("B");
+
+    edges(vA, vB, 10);
+
+    var tree = TestAStarBuilder.ofDefault(vA, vB)
+      .withTerminationStrategy(state -> false)
+      .build()
+      .getShortestPathTree();
+
+    assertFalse(tree.isTerminated());
   }
 
   private TestVertex vertex(String label) {

@@ -229,6 +229,7 @@ public class AStar<
 
       if (terminationStrategy != null) {
         if (terminationStrategy.shouldSearchTerminate(u)) {
+          spt.markTerminated();
           break;
         }
       }

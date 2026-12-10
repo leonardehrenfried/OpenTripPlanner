@@ -19,6 +19,12 @@ public final class StreetSearchTree {
     this.tree = tree;
   }
 
+  /// Whether the [StreetTerminationStrategy] of the search stopped it before it had explored
+  /// everything it could reach. If so, a vertex which isn't in the tree may still be reachable.
+  public boolean isTerminated() {
+    return tree.isTerminated();
+  }
+
   /// The duration of the cheapest path to `vertex`, or null if the search didn't reach it. This is
   /// cheap, unlike [#pathAt(Vertex)].
   @Nullable
