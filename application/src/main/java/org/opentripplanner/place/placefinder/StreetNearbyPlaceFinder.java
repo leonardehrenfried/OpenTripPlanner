@@ -4,7 +4,6 @@ import static java.lang.Integer.min;
 
 import java.util.Comparator;
 import java.util.List;
-import org.opentripplanner.astar.spi.SkipEdgeStrategy;
 import org.opentripplanner.astar.spi.TraverseVisitor;
 import org.opentripplanner.core.model.id.FeedScopedId;
 import org.opentripplanner.framework.application.OTPRequestTimeoutException;
@@ -19,6 +18,7 @@ import org.opentripplanner.street.linking.TemporaryVerticesContainer;
 import org.opentripplanner.street.model.StreetMode;
 import org.opentripplanner.street.model.edge.Edge;
 import org.opentripplanner.street.search.StreetSearchBuilder;
+import org.opentripplanner.street.search.StreetSkipEdgeStrategy;
 import org.opentripplanner.street.search.state.State;
 import org.opentripplanner.street.search.strategy.DominanceFunctions;
 import org.opentripplanner.transit.model.basic.TransitMode;
@@ -63,7 +63,7 @@ public class StreetNearbyPlaceFinder implements NearbyPlaceFinder {
       maxResults,
       radiusMeters
     );
-    SkipEdgeStrategy<State, Edge> terminationStrategy = visitor.getSkipEdgeStrategy();
+    StreetSkipEdgeStrategy terminationStrategy = visitor.getSkipEdgeStrategy();
     findClosestUsingStreets(lat, lon, visitor, terminationStrategy);
     List<PlaceAtDistance> results = visitor.placesFound;
     results.sort(Comparator.comparingDouble(PlaceAtDistance::distance));
@@ -74,7 +74,7 @@ public class StreetNearbyPlaceFinder implements NearbyPlaceFinder {
     double lat,
     double lon,
     TraverseVisitor<State, Edge> visitor,
-    SkipEdgeStrategy<State, Edge> skipEdgeStrategy
+    StreetSkipEdgeStrategy skipEdgeStrategy
   ) {
     // RR dateTime defaults to currentTime.
     // If elapsed time is not capped, searches are very slow.

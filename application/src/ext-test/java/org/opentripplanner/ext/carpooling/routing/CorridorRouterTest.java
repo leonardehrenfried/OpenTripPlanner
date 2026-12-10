@@ -86,8 +86,8 @@ class CorridorRouterTest extends GraphRoutingTest {
     );
     router = new CorridorRouter(passengerRouter, List.of(p), pathRouter);
     legSeconds = (int) CarTreeSearch.carTree(a, false, Duration.ofHours(1), null)
-      .getState(d)
-      .getElapsedTimeSeconds();
+      .durationAt(d)
+      .toSeconds();
   }
 
   @Test

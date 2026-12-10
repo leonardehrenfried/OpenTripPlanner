@@ -103,15 +103,15 @@ class DetourBoundTest extends GraphRoutingTest {
     );
     var searchLimit = Duration.ofMinutes(30);
     var unbounded = CarTreeSearch.carTree(vertexA, false, searchLimit, null);
-    long legSeconds = unbounded.getState(vertexC).getElapsedTimeSeconds();
+    long legSeconds = unbounded.durationAt(vertexC).toSeconds();
     // The bound admits the leg A -> C with 5 s to spare; D lies beyond C and can never lead back to
     // it within that, while everything on the way to C stays.
     var bound = new DetourBound(vertexA, vertexC, Duration.ofSeconds(legSeconds + 5), 40.0);
     var bounded = CarTreeSearch.carTree(vertexA, false, searchLimit, bound.skipEdgeStrategy(false));
 
-    assertEquals(legSeconds, bounded.getState(vertexC).getElapsedTimeSeconds());
-    assertNotNull(bounded.getState(vertexB));
-    assertNull(bounded.getState(vertexD));
+    assertEquals(legSeconds, bounded.durationAt(vertexC).toSeconds());
+    assertNotNull(bounded.durationAt(vertexB));
+    assertNull(bounded.durationAt(vertexD));
   }
 
   private static SimpleVertex vertexEast(double meters) {

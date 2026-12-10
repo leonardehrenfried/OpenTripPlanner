@@ -5,16 +5,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import org.jspecify.annotations.Nullable;
-import org.opentripplanner.astar.model.ShortestPathTree;
-import org.opentripplanner.astar.strategy.ComposingSkipEdgeStrategy;
 import org.opentripplanner.ext.carpooling.model.CarpoolTrip;
 import org.opentripplanner.ext.carpooling.street.CarReachableVertexSnapper.SnapResult;
 import org.opentripplanner.ext.carpooling.street.CarTreeSearch;
 import org.opentripplanner.ext.carpooling.street.CarpoolStreetRouter;
 import org.opentripplanner.ext.carpooling.street.TraversalScope;
-import org.opentripplanner.street.model.edge.Edge;
 import org.opentripplanner.street.model.vertex.Vertex;
-import org.opentripplanner.street.search.state.State;
+import org.opentripplanner.street.search.StreetSearchTree;
 import org.opentripplanner.street.service.StreetLimitationParametersService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -119,7 +116,7 @@ public class CorridorBuilder {
    * A car tree of the leg that expands only where a detour can pass, and never onto another
    * request's temporary edges: what a corridor tree finds is kept for the trip's lifetime.
    */
-  private static ShortestPathTree<State, Edge, Vertex> corridorTree(
+  private static StreetSearchTree corridorTree(
     Vertex root,
     boolean reverse,
     Duration searchLimit,
@@ -129,10 +126,7 @@ public class CorridorBuilder {
       root,
       reverse,
       searchLimit,
-      new ComposingSkipEdgeStrategy<>(
-        TraversalScope.withOwnLinkingOf(root),
-        bound.skipEdgeStrategy(reverse)
-      )
+      TraversalScope.withOwnLinkingOf(root).or(bound.skipEdgeStrategy(reverse))
     );
   }
 
@@ -146,8 +140,8 @@ public class CorridorBuilder {
   @Nullable
   private static StopTimes times(
     @Nullable SnapResult snap,
-    ShortestPathTree<State, Edge, Vertex> forward,
-    ShortestPathTree<State, Edge, Vertex> reverse,
+    StreetSearchTree forward,
+    StreetSearchTree reverse,
     DetourBound bound
   ) {
     if (snap == null) {
@@ -162,8 +156,8 @@ public class CorridorBuilder {
   }
 
   /** The tree's travel time to (or from) {@code vertex} in seconds, {@code -1} if unreached. */
-  private static int elapsedSeconds(ShortestPathTree<State, Edge, Vertex> tree, Vertex vertex) {
-    var state = tree.getState(vertex);
-    return state == null ? -1 : (int) state.getElapsedTimeSeconds();
+  private static int elapsedSeconds(StreetSearchTree tree, Vertex vertex) {
+    var duration = tree.durationAt(vertex);
+    return duration == null ? -1 : (int) duration.toSeconds();
   }
 }
