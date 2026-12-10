@@ -1,7 +1,6 @@
 package org.opentripplanner.astar.model;
 
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
 import org.jspecify.annotations.Nullable;
@@ -165,20 +164,6 @@ public class ShortestPathTree<
       }
     }
     return false;
-  }
-
-  /** @return every state in this tree */
-  @SuppressWarnings("unchecked")
-  public Collection<State> getAllStates() {
-    ArrayList<State> allStates = new ArrayList<>(stateSets.size());
-    stateSets.forEachValue(value -> {
-      if (value instanceof List) {
-        allStates.addAll((List<State>) value);
-      } else {
-        allStates.add((State) value);
-      }
-    });
-    return allStates;
   }
 
   /**

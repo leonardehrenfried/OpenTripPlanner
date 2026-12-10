@@ -94,21 +94,11 @@ public class StopConnectivityModule implements GraphBuilderModule {
       // Therefore, we add a minute to make sure that we really cross the duration limit. We then
       // hard-terminate the search at DURATION+1m.
       .withTerminationStrategy(StreetTerminationStrategy.maxDuration(DURATION.plusMinutes(1)))
-      .getShortestPathTree();
+      .getSearchTree();
 
-    long maxWalk_s = 0;
-    boolean allowsTenMinuteWalking = false;
-
-    for (var state : spt.getAllStates()) {
-      maxWalk_s = Math.max(maxWalk_s, state.getElapsedTimeSeconds());
-      if (maxWalk_s > DURATION.toSeconds()) {
-        allowsTenMinuteWalking = true;
-        break;
-      }
-    }
 
     progress.step(i -> LOG.info(i));
-    if (allowsTenMinuteWalking) {
+    if (spt.isTerminated()) {
       return null;
     } else {
       return new IsolatedStop(stop, Duration.ofSeconds(maxWalk_s));
