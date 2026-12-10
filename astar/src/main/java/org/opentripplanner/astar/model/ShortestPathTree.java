@@ -36,6 +36,8 @@ public class ShortestPathTree<
   // Value is either a single State (common case) or List<State> (multi-state vertices)
   private final SegmentedIdentityMap<Vertex, Object> stateSets;
 
+  private boolean terminated = false;
+
   public ShortestPathTree(DominanceFunction<State> dominanceFunction) {
     this.dominanceFunction = dominanceFunction;
     // Initialized with a reasonable size, see #4445
@@ -177,6 +179,22 @@ public class ShortestPathTree<
       }
     });
     return allStates;
+  }
+
+  /**
+   * Records that the search's termination strategy stopped it, see {@link #isTerminated()}.
+   */
+  public void markTerminated() {
+    terminated = true;
+  }
+
+  /**
+   * Whether the search's termination strategy stopped it before it had explored everything it
+   * could reach. If so, the tree is incomplete: vertices which are not in the tree may still be
+   * reachable. A search which stops at its goal, runs out of states or times out is not terminated.
+   */
+  public boolean isTerminated() {
+    return terminated;
   }
 
   public String toString() {
