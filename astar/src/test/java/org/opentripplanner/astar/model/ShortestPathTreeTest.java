@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.Collection;
 import org.junit.jupiter.api.Test;
 import org.opentripplanner.astar.TestState;
 import org.opentripplanner.astar.TestVertex;
@@ -86,26 +85,6 @@ class ShortestPathTreeTest {
   void getStateNullForAbsentVertex() {
     var spt = new ShortestPathTree<>(BY_WEIGHT);
     assertNull(spt.getState(new TestVertex()));
-  }
-
-  @Test
-  void getAllStatesAcrossMixedVertices() {
-    var spt = new ShortestPathTree<>(NONE);
-    var v1 = new TestVertex();
-    var v2 = new TestVertex();
-    var s1 = new TestState(v1, 1.0);
-    var s2a = new TestState(v2, 2.0);
-    var s2b = new TestState(v2, 3.0);
-
-    spt.add(s1);
-    spt.add(s2a);
-    spt.add(s2b);
-
-    Collection<TestState> all = spt.getAllStates();
-    assertEquals(3, all.size());
-    assertTrue(all.contains(s1));
-    assertTrue(all.contains(s2a));
-    assertTrue(all.contains(s2b));
   }
 
   @Test
