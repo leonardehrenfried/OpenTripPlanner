@@ -237,10 +237,8 @@ public final class CarReachableVertexSnapper {
     boolean[] escaped = new boolean[1];
     StreetTerminationStrategy terminator = current -> {
       if (
-        SphericalDistanceLibrary.fastDistance(
-          originCoordinate,
-          current.getVertex().getCoordinate()
-        ) >= minCarEscapeMeters
+        SphericalDistanceLibrary.fastDistance(originCoordinate, current.coordinate()) >=
+        minCarEscapeMeters
       ) {
         escaped[0] = true;
         return true;

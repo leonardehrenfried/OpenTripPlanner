@@ -8,6 +8,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
+import org.locationtech.jts.geom.Coordinate;
 import org.opentripplanner.astar.spi.AStarState;
 import org.opentripplanner.service.vehiclerental.model.GeofencingZone;
 import org.opentripplanner.service.vehiclerental.model.RentalVehicleType.PropulsionType;
@@ -18,13 +19,13 @@ import org.opentripplanner.street.model.RentalFormFactor;
 import org.opentripplanner.street.model.edge.Edge;
 import org.opentripplanner.street.model.edge.ExtensionRequestContext;
 import org.opentripplanner.street.model.vertex.Vertex;
-import org.opentripplanner.street.search.SearchLabel;
+import org.opentripplanner.street.search.StateView;
 import org.opentripplanner.street.search.TraverseMode;
 import org.opentripplanner.street.search.intersection_model.IntersectionTraversalCalculator;
 import org.opentripplanner.utils.lang.DoubleUtils;
 import org.opentripplanner.utils.tostring.ToStringBuilder;
 
-public final class State implements AStarState<State, Edge, Vertex>, SearchLabel {
+public final class State implements AStarState<State, Edge, Vertex>, StateView {
 
   private static final State[] EMPTY_STATES = {};
   private final StreetSearchRequest request;
@@ -283,6 +284,11 @@ public final class State implements AStarState<State, Edge, Vertex>, SearchLabel
       vehicleParkAndRideOk = !parkAndRide || isVehicleParked();
     }
     return vehicleRentingOk && vehicleParkAndRideOk;
+  }
+
+  @Override
+  public Coordinate coordinate() {
+    return vertex.getCoordinate();
   }
 
   public RentalFormFactor vehicleRentalFormFactor() {

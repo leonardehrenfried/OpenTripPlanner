@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 
 class StreetTerminationStrategyTest {
 
-  private static final SearchLabel LABEL = new TestSearchLabel(0);
+  private static final StateView LABEL = new TestSearchLabel(0);
 
   @Test
   void maxDuration() {

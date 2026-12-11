@@ -13,7 +13,7 @@ import org.opentripplanner.street.model.edge.Edge;
 import org.opentripplanner.street.model.edge.TemporaryEdge;
 import org.opentripplanner.street.model.vertex.TemporaryVertex;
 import org.opentripplanner.street.model.vertex.Vertex;
-import org.opentripplanner.street.search.SearchLabel;
+import org.opentripplanner.street.search.StateView;
 import org.opentripplanner.street.search.StreetSkipEdgeStrategy;
 
 /**
@@ -65,7 +65,7 @@ public final class TraversalScope implements StreetSkipEdgeStrategy {
    * Skips the temporary edges outside this scope: those with neither endpoint in its own linking.
    */
   @Override
-  public boolean shouldSkip(SearchLabel current, Edge edge) {
+  public boolean shouldSkip(StateView current, Edge edge) {
     return (
       edge instanceof TemporaryEdge &&
       !ownTemporaryVertices.contains(edge.getFromVertex()) &&
