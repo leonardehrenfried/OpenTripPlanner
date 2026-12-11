@@ -7,7 +7,7 @@ import org.jspecify.annotations.Nullable;
 import org.opentripplanner.street.api.path.StreetPath;
 import org.opentripplanner.street.model.edge.Edge;
 import org.opentripplanner.street.model.vertex.Vertex;
-import org.opentripplanner.street.search.SearchLabel;
+import org.opentripplanner.street.search.StateView;
 import org.opentripplanner.street.search.StreetSearchTree;
 import org.opentripplanner.street.search.StreetSkipEdgeStrategy;
 import org.opentripplanner.utils.collection.Pair;
@@ -184,7 +184,7 @@ public class CarpoolTreeStreetRouter implements CarpoolRouter {
     }
 
     @Override
-    public boolean shouldSkip(SearchLabel current, Edge edge) {
+    public boolean shouldSkip(StateView current, Edge edge) {
       long elapsed = current.getElapsedTimeSeconds();
       var stillNeeded = needed.get(current.getVertex());
       if (stillNeeded != null && elapsed < stillNeeded) {

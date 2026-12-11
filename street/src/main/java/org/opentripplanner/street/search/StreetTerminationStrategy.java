@@ -15,12 +15,12 @@ public interface StreetTerminationStrategy {
 
   /// A strategy which stops the search once it has reached `maxCount` vertices which `counts`
   /// accepts. A vertex which the search reaches more than once counts more than once.
-  static StreetTerminationStrategy maxCount(int maxCount, Predicate<SearchLabel> counts) {
+  static StreetTerminationStrategy maxCount(int maxCount, Predicate<StateView> counts) {
     return new StreetTerminationStrategy() {
       private int count = 0;
 
       @Override
-      public boolean shouldTerminate(SearchLabel current) {
+      public boolean shouldTerminate(StateView current) {
         if (counts.test(current)) {
           count++;
         }
@@ -31,5 +31,5 @@ public interface StreetTerminationStrategy {
 
   /// Whether the search should stop after reaching the vertex of `current`. The search reaches
   /// vertices in the order of their weight, so the first vertex it stops at is the cheapest one.
-  boolean shouldTerminate(SearchLabel current);
+  boolean shouldTerminate(StateView current);
 }

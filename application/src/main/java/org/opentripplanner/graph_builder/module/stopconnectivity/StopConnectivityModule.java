@@ -76,7 +76,7 @@ public class StopConnectivityModule implements GraphBuilderModule {
     if (stop.isConnectedToGraph()) {
       return null;
     } else {
-      return new IsolatedStop(stop, Duration.ZERO);
+      return new IsolatedStop(stop);
     }
   }
 
@@ -96,12 +96,11 @@ public class StopConnectivityModule implements GraphBuilderModule {
       .withTerminationStrategy(StreetTerminationStrategy.maxDuration(DURATION.plusMinutes(1)))
       .getSearchTree();
 
-
     progress.step(i -> LOG.info(i));
     if (spt.isTerminated()) {
       return null;
     } else {
-      return new IsolatedStop(stop, Duration.ofSeconds(maxWalk_s));
+      return new IsolatedStop(stop);
     }
   }
 }

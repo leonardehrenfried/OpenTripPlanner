@@ -14,7 +14,7 @@ public interface StreetSkipEdgeStrategy {
   }
 
   /// Whether the search shouldn't traverse `edge` from the vertex of `current`.
-  boolean shouldSkip(SearchLabel current, Edge edge);
+  boolean shouldSkip(StateView current, Edge edge);
 
   /// A strategy which skips an edge if this or `other` skips it.
   default StreetSkipEdgeStrategy or(StreetSkipEdgeStrategy other) {

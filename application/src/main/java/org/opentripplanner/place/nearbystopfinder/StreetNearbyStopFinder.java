@@ -28,7 +28,7 @@ import org.opentripplanner.street.model.edge.ExtensionRequestContext;
 import org.opentripplanner.street.model.vertex.TemporaryStreetLocation;
 import org.opentripplanner.street.model.vertex.TransitStopVertex;
 import org.opentripplanner.street.model.vertex.Vertex;
-import org.opentripplanner.street.search.SearchLabel;
+import org.opentripplanner.street.search.StateView;
 import org.opentripplanner.street.search.StreetSearchBuilder;
 import org.opentripplanner.street.search.StreetSkipEdgeStrategy;
 import org.opentripplanner.street.search.StreetTerminationStrategy;
@@ -229,7 +229,7 @@ public class StreetNearbyStopFinder implements NearbyStopFinder {
    * until the required number of stops are reached to abort the search, leading to zero egress
    * results.
    */
-  private boolean hasReachedStop(SearchLabel state) {
+  private boolean hasReachedStop(StateView state) {
     var vertex = state.getVertex();
     if (vertex instanceof TransitStopVertex tsv && state.isFinal()) {
       return !ignoreStops.contains(tsv.getId());
