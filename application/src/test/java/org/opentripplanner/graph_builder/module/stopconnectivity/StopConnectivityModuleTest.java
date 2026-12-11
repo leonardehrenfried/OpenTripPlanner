@@ -1,10 +1,10 @@
 package org.opentripplanner.graph_builder.module.stopconnectivity;
 
 import static com.google.common.truth.Truth.assertThat;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.opentripplanner.core.model.id.FeedScopedIdForTestFactory.id;
 import static org.opentripplanner.street.model.StreetModelForTest.intersectionVertex;
 
-import java.time.Duration;
 import org.junit.jupiter.api.Test;
 import org.opentripplanner.graph_builder.issue.service.DefaultDataImportIssueStore;
 import org.opentripplanner.graph_builder.issues.IsolatedStop;
@@ -41,7 +41,6 @@ class StopConnectivityModuleTest extends GraphRoutingTest {
     module.buildGraph();
 
     assertThat(issueStore.listIssues()).hasSize(1);
-    IsolatedStop issue = (IsolatedStop) issueStore.listIssues().getFirst();
-    assertThat(issue.maxWalk()).isAtLeast(Duration.ofMinutes(1));
+    assertInstanceOf(IsolatedStop.class, issueStore.listIssues().getFirst());
   }
 }

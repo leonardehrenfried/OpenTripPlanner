@@ -48,7 +48,7 @@ import org.opentripplanner.street.model.edge.StreetEdge;
 import org.opentripplanner.street.model.vertex.IntersectionVertex;
 import org.opentripplanner.street.model.vertex.OsmVertex;
 import org.opentripplanner.street.model.vertex.Vertex;
-import org.opentripplanner.street.search.SearchLabel;
+import org.opentripplanner.street.search.StateView;
 import org.opentripplanner.street.search.StreetSearchBuilder;
 import org.opentripplanner.street.search.StreetSkipEdgeStrategy;
 import org.opentripplanner.street.search.state.State;
@@ -666,7 +666,7 @@ public class WalkableAreaBuilder {
 
   record ListedEdgesOnly(Set<Edge> edges) implements StreetSkipEdgeStrategy {
     @Override
-    public boolean shouldSkip(SearchLabel current, Edge edge) {
+    public boolean shouldSkip(StateView current, Edge edge) {
       return !edges.contains(edge);
     }
   }
