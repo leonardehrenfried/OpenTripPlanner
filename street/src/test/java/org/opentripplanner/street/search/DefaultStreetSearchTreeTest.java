@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 import org.opentripplanner.street.api.request.StreetSearchRequest;
 import org.opentripplanner.street.model.StreetModelFactory;
 
-class StreetSearchTreeTest {
+class DefaultStreetSearchTreeTest {
 
   private static final StreetSearchRequest REQUEST = StreetSearchRequest.of().build();
 

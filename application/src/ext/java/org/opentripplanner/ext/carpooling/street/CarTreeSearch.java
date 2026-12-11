@@ -4,11 +4,11 @@ import java.time.Duration;
 import org.jspecify.annotations.Nullable;
 import org.opentripplanner.framework.application.OTPRequestTimeoutException;
 import org.opentripplanner.street.api.request.StreetSearchRequest;
+import org.opentripplanner.street.api.search.StreetSearchTree;
+import org.opentripplanner.street.api.search.StreetSkipEdgeStrategy;
 import org.opentripplanner.street.model.StreetMode;
 import org.opentripplanner.street.model.vertex.Vertex;
 import org.opentripplanner.street.search.StreetSearchBuilder;
-import org.opentripplanner.street.search.StreetSearchTree;
-import org.opentripplanner.street.search.StreetSkipEdgeStrategy;
 import org.opentripplanner.street.search.strategy.DominanceFunctions;
 
 /** The car search that builds a shortest-path tree. */

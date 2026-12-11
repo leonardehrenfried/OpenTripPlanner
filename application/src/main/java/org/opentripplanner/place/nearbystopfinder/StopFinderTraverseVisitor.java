@@ -4,10 +4,10 @@ import java.util.ArrayList;
 import java.util.List;
 import org.opentripplanner.astar.spi.TraverseVisitor;
 import org.opentripplanner.place.api.NearbyStop;
+import org.opentripplanner.street.api.search.StreetSkipEdgeStrategy;
 import org.opentripplanner.street.model.edge.Edge;
 import org.opentripplanner.street.model.vertex.TransitStopVertex;
 import org.opentripplanner.street.model.vertex.Vertex;
-import org.opentripplanner.street.search.StreetSkipEdgeStrategy;
 import org.opentripplanner.street.search.state.State;
 import org.opentripplanner.utils.collection.ListUtils;
 

@@ -8,13 +8,13 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
 import org.locationtech.jts.geom.Coordinate;
+import org.opentripplanner.street.api.search.StreetSkipEdgeStrategy;
+import org.opentripplanner.street.api.search.VertexArrivalView;
 import org.opentripplanner.street.geometry.SphericalDistanceLibrary;
 import org.opentripplanner.street.model.edge.Edge;
 import org.opentripplanner.street.model.edge.TemporaryEdge;
 import org.opentripplanner.street.model.vertex.TemporaryVertex;
 import org.opentripplanner.street.model.vertex.Vertex;
-import org.opentripplanner.street.search.StateView;
-import org.opentripplanner.street.search.StreetSkipEdgeStrategy;
 
 /**
  * The portion of the street graph a search may traverse: the permanent graph, optionally plus the
@@ -65,7 +65,7 @@ public final class TraversalScope implements StreetSkipEdgeStrategy {
    * Skips the temporary edges outside this scope: those with neither endpoint in its own linking.
    */
   @Override
-  public boolean shouldSkip(StateView current, Edge edge) {
+  public boolean shouldSkip(VertexArrivalView current, Edge edge) {
     return (
       edge instanceof TemporaryEdge &&
       !ownTemporaryVertices.contains(edge.getFromVertex()) &&

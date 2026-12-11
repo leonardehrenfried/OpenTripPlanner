@@ -10,8 +10,8 @@ import org.opentripplanner.ext.carpooling.street.CarReachableVertexSnapper.SnapR
 import org.opentripplanner.ext.carpooling.street.CarTreeSearch;
 import org.opentripplanner.ext.carpooling.street.CarpoolStreetRouter;
 import org.opentripplanner.ext.carpooling.street.TraversalScope;
+import org.opentripplanner.street.api.search.StreetSearchTree;
 import org.opentripplanner.street.model.vertex.Vertex;
-import org.opentripplanner.street.search.StreetSearchTree;
 import org.opentripplanner.street.service.StreetLimitationParametersService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

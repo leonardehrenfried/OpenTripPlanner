@@ -8,14 +8,14 @@ import org.locationtech.jts.geom.Coordinate;
 import org.opentripplanner.framework.application.OTPRequestTimeoutException;
 import org.opentripplanner.street.api.path.StreetPath;
 import org.opentripplanner.street.api.request.StreetSearchRequest;
+import org.opentripplanner.street.api.search.StreetSkipEdgeStrategy;
+import org.opentripplanner.street.api.search.StreetTerminationStrategy;
 import org.opentripplanner.street.geometry.SphericalDistanceLibrary;
 import org.opentripplanner.street.model.StreetMode;
 import org.opentripplanner.street.model.edge.Edge;
 import org.opentripplanner.street.model.edge.StreetEdge;
 import org.opentripplanner.street.model.vertex.Vertex;
 import org.opentripplanner.street.search.StreetSearchBuilder;
-import org.opentripplanner.street.search.StreetSkipEdgeStrategy;
-import org.opentripplanner.street.search.StreetTerminationStrategy;
 import org.opentripplanner.street.search.TraverseMode;
 import org.opentripplanner.street.search.strategy.DominanceFunctions;
 

@@ -5,10 +5,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.Duration;
 import org.junit.jupiter.api.Test;
+import org.opentripplanner.street.api.search.StreetTerminationStrategy;
+import org.opentripplanner.street.api.search.VertexArrivalView;
 
 class StreetTerminationStrategyTest {
 
-  private static final StateView LABEL = new TestSearchLabel(0);
+  private static final VertexArrivalView LABEL = new TestSearchLabel(0);
 
   @Test
   void maxDuration() {

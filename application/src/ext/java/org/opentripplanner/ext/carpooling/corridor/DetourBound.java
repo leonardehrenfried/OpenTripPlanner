@@ -2,9 +2,9 @@ package org.opentripplanner.ext.carpooling.corridor;
 
 import java.time.Duration;
 import org.locationtech.jts.geom.Envelope;
+import org.opentripplanner.street.api.search.StreetSkipEdgeStrategy;
 import org.opentripplanner.street.geometry.SphericalDistanceLibrary;
 import org.opentripplanner.street.model.vertex.Vertex;
-import org.opentripplanner.street.search.StreetSkipEdgeStrategy;
 
 /**
  * The bound on a detour through a point {@code v} on a driver leg from {@code a} to {@code b}: the

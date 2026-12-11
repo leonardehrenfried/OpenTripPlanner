@@ -1,7 +1,8 @@
-package org.opentripplanner.street.search;
+package org.opentripplanner.street.api.search;
 
 import java.time.Duration;
 import org.opentripplanner.street.model.edge.Edge;
+import org.opentripplanner.street.search.StreetSearchBuilder;
 
 /// Decides which edges a street search doesn't traverse, from what it knows about the vertex it
 /// has reached, see [StreetSearchBuilder#withSkipEdgeStrategy(StreetSkipEdgeStrategy)].
@@ -14,7 +15,7 @@ public interface StreetSkipEdgeStrategy {
   }
 
   /// Whether the search shouldn't traverse `edge` from the vertex of `current`.
-  boolean shouldSkip(StateView current, Edge edge);
+  boolean shouldSkip(VertexArrivalView current, Edge edge);
 
   /// A strategy which skips an edge if this or `other` skips it.
   default StreetSkipEdgeStrategy or(StreetSkipEdgeStrategy other) {

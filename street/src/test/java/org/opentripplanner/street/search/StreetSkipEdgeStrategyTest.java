@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.Duration;
 import org.junit.jupiter.api.Test;
+import org.opentripplanner.street.api.search.StreetSkipEdgeStrategy;
 
 class StreetSkipEdgeStrategyTest {
 
