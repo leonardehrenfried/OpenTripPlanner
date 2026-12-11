@@ -34,6 +34,8 @@ import org.opentripplanner.osm.model.OsmRelationMember;
 import org.opentripplanner.osm.model.TraverseDirection;
 import org.opentripplanner.osm.wayproperty.WayProperties;
 import org.opentripplanner.street.api.request.StreetSearchRequest;
+import org.opentripplanner.street.api.search.StreetSkipEdgeStrategy;
+import org.opentripplanner.street.api.search.VertexArrivalView;
 import org.opentripplanner.street.geometry.LineStringShrinker;
 import org.opentripplanner.street.geometry.SphericalDistanceLibrary;
 import org.opentripplanner.street.graph.Graph;
@@ -48,9 +50,7 @@ import org.opentripplanner.street.model.edge.StreetEdge;
 import org.opentripplanner.street.model.vertex.IntersectionVertex;
 import org.opentripplanner.street.model.vertex.OsmVertex;
 import org.opentripplanner.street.model.vertex.Vertex;
-import org.opentripplanner.street.search.StateView;
 import org.opentripplanner.street.search.StreetSearchBuilder;
-import org.opentripplanner.street.search.StreetSkipEdgeStrategy;
 import org.opentripplanner.street.search.state.State;
 import org.opentripplanner.street.search.strategy.DominanceFunctions;
 import org.opentripplanner.street.service.osminfo.OsmInfoGraphBuildRepository;
@@ -666,7 +666,7 @@ public class WalkableAreaBuilder {
 
   record ListedEdgesOnly(Set<Edge> edges) implements StreetSkipEdgeStrategy {
     @Override
-    public boolean shouldSkip(StateView current, Edge edge) {
+    public boolean shouldSkip(VertexArrivalView current, Edge edge) {
       return !edges.contains(edge);
     }
   }
