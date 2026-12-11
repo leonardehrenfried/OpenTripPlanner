@@ -14,6 +14,9 @@ import org.opentripplanner.astar.spi.RemainingWeightHeuristic;
 import org.opentripplanner.astar.spi.TraverseVisitor;
 import org.opentripplanner.street.api.path.StreetPath;
 import org.opentripplanner.street.api.request.StreetSearchRequest;
+import org.opentripplanner.street.api.search.StreetSearchTree;
+import org.opentripplanner.street.api.search.StreetSkipEdgeStrategy;
+import org.opentripplanner.street.api.search.StreetTerminationStrategy;
 import org.opentripplanner.street.model.edge.Edge;
 import org.opentripplanner.street.model.vertex.Vertex;
 import org.opentripplanner.street.path.DefaultStreetPath;
@@ -116,7 +119,7 @@ public class StreetSearchBuilder {
 
   /// Run the search, returning its arrivals at all the vertices it has reached
   public StreetSearchTree getSearchTree() {
-    return new StreetSearchTree(getShortestPathTree());
+    return new DefaultStreetSearchTree(getShortestPathTree());
   }
 
   /// Run the street search, returning all paths found

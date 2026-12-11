@@ -5,11 +5,11 @@ import java.util.HashMap;
 import java.util.Map;
 import org.jspecify.annotations.Nullable;
 import org.opentripplanner.street.api.path.StreetPath;
+import org.opentripplanner.street.api.search.StreetSearchTree;
+import org.opentripplanner.street.api.search.StreetSkipEdgeStrategy;
+import org.opentripplanner.street.api.search.VertexArrivalView;
 import org.opentripplanner.street.model.edge.Edge;
 import org.opentripplanner.street.model.vertex.Vertex;
-import org.opentripplanner.street.search.StateView;
-import org.opentripplanner.street.search.StreetSearchTree;
-import org.opentripplanner.street.search.StreetSkipEdgeStrategy;
 import org.opentripplanner.utils.collection.Pair;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -184,7 +184,7 @@ public class CarpoolTreeStreetRouter implements CarpoolRouter {
     }
 
     @Override
-    public boolean shouldSkip(StateView current, Edge edge) {
+    public boolean shouldSkip(VertexArrivalView current, Edge edge) {
       long elapsed = current.getElapsedTimeSeconds();
       var stillNeeded = needed.get(current.getVertex());
       if (stillNeeded != null && elapsed < stillNeeded) {

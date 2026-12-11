@@ -1,7 +1,8 @@
-package org.opentripplanner.street.search;
+package org.opentripplanner.street.api.search;
 
 import java.time.Duration;
 import java.util.function.Predicate;
+import org.opentripplanner.street.search.StreetSearchBuilder;
 
 /// Decides when a street search stops, from what it knows about the vertex it has just reached,
 /// see [StreetSearchBuilder#withTerminationStrategy(StreetTerminationStrategy)].
@@ -15,12 +16,12 @@ public interface StreetTerminationStrategy {
 
   /// A strategy which stops the search once it has reached `maxCount` vertices which `counts`
   /// accepts. A vertex which the search reaches more than once counts more than once.
-  static StreetTerminationStrategy maxCount(int maxCount, Predicate<StateView> counts) {
+  static StreetTerminationStrategy maxCount(int maxCount, Predicate<VertexArrivalView> counts) {
     return new StreetTerminationStrategy() {
       private int count = 0;
 
       @Override
-      public boolean shouldTerminate(StateView current) {
+      public boolean shouldTerminate(VertexArrivalView current) {
         if (counts.test(current)) {
           count++;
         }
@@ -31,5 +32,5 @@ public interface StreetTerminationStrategy {
 
   /// Whether the search should stop after reaching the vertex of `current`. The search reaches
   /// vertices in the order of their weight, so the first vertex it stops at is the cheapest one.
-  boolean shouldTerminate(StateView current);
+  boolean shouldTerminate(VertexArrivalView current);
 }

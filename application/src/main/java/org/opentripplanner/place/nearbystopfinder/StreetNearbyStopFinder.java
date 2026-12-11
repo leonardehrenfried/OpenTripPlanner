@@ -21,6 +21,9 @@ import org.opentripplanner.routing.api.request.RouteRequest;
 import org.opentripplanner.routing.linking.LinkingContextFactory;
 import org.opentripplanner.routing.linking.LinkingContextRequest;
 import org.opentripplanner.street.api.request.StreetSearchRequest;
+import org.opentripplanner.street.api.search.StreetSkipEdgeStrategy;
+import org.opentripplanner.street.api.search.StreetTerminationStrategy;
+import org.opentripplanner.street.api.search.VertexArrivalView;
 import org.opentripplanner.street.linking.TemporaryVerticesContainer;
 import org.opentripplanner.street.model.StreetMode;
 import org.opentripplanner.street.model.edge.Edge;
@@ -28,10 +31,7 @@ import org.opentripplanner.street.model.edge.ExtensionRequestContext;
 import org.opentripplanner.street.model.vertex.TemporaryStreetLocation;
 import org.opentripplanner.street.model.vertex.TransitStopVertex;
 import org.opentripplanner.street.model.vertex.Vertex;
-import org.opentripplanner.street.search.StateView;
 import org.opentripplanner.street.search.StreetSearchBuilder;
-import org.opentripplanner.street.search.StreetSkipEdgeStrategy;
-import org.opentripplanner.street.search.StreetTerminationStrategy;
 import org.opentripplanner.street.search.state.State;
 import org.opentripplanner.street.search.strategy.DominanceFunctions;
 import org.opentripplanner.streetadapter.StreetSearchRequestMapper;
@@ -229,7 +229,7 @@ public class StreetNearbyStopFinder implements NearbyStopFinder {
    * until the required number of stops are reached to abort the search, leading to zero egress
    * results.
    */
-  private boolean hasReachedStop(StateView state) {
+  private boolean hasReachedStop(VertexArrivalView state) {
     var vertex = state.getVertex();
     if (vertex instanceof TransitStopVertex tsv && state.isFinal()) {
       return !ignoreStops.contains(tsv.getId());
