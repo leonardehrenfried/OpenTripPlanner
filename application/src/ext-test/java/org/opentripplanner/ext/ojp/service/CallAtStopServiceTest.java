@@ -16,8 +16,6 @@ import org.opentripplanner.place.nearbystopfinder.NearbyStopFinderFactory;
 import org.opentripplanner.street.api.nearbystop.LinkingNearbyStopFinder;
 import org.opentripplanner.street.api.nearbystop.NearbyStop;
 import org.opentripplanner.street.geometry.WgsCoordinate;
-import org.opentripplanner.street.model.StreetMode;
-import org.opentripplanner.street.model.vertex.Vertex;
 import org.opentripplanner.street.path.DefaultVertexArrival;
 import org.opentripplanner.street.search.state.TestStateBuilder;
 import org.opentripplanner.transit.model.TransitTestEnvironment;

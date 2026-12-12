@@ -14,7 +14,6 @@ import org.opentripplanner.service.worldenvelope.internal.DefaultWorldEnvelopeRe
 import org.opentripplanner.standalone.config.ConfigModel;
 import org.opentripplanner.standalone.config.OtpConfigLoader;
 import org.opentripplanner.street.api.path.SerializableStreetPath;
-import org.opentripplanner.street.api.nearbystop.NearbyStop;
 import org.opentripplanner.street.graph.Graph;
 import org.opentripplanner.street.internal.DefaultStreetRepository;
 import org.opentripplanner.street.service.streetdetails.internal.DefaultStreetDetailsRepository;

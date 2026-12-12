@@ -26,7 +26,6 @@ import org.opentripplanner.model.plan.Itinerary;
 import org.opentripplanner.routing.algorithm.mapping.StreetLegMapper;
 import org.opentripplanner.routing.api.request.RouteRequest;
 import org.opentripplanner.street.api.nearbystop.NearbyStop;
-import org.opentripplanner.street.api.path.StreetPath;
 import org.opentripplanner.street.graph.Graph;
 import org.opentripplanner.street.model.vertex.TransitStopVertex;
 import org.opentripplanner.street.service.streetdetails.StreetDetailsService;

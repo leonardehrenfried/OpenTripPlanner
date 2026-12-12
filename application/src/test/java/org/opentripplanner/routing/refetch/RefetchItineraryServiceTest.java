@@ -26,7 +26,6 @@ import org.opentripplanner.routing.linking.internal.VertexCreationService;
 import org.opentripplanner.service.vehiclerental.GeofencingZoneService;
 import org.opentripplanner.street.api.path.SerializableStreetPath;
 import org.opentripplanner.street.api.request.StreetSearchRequest;
-import org.opentripplanner.street.api.nearbystop.NearbyStop;
 import org.opentripplanner.street.geometry.GeometryUtils;
 import org.opentripplanner.street.geometry.WgsCoordinate;
 import org.opentripplanner.street.graph.Graph;

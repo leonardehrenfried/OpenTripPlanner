@@ -32,7 +32,6 @@ import org.opentripplanner.routing.refetch.RefetchItineraryServiceTest;
 import org.opentripplanner.routing.services.TransitAlertService;
 import org.opentripplanner.service.vehiclerental.GeofencingZoneService;
 import org.opentripplanner.street.api.path.SerializableStreetPath;
-import org.opentripplanner.street.api.nearbystop.NearbyStop;
 import org.opentripplanner.street.graph.Graph;
 import org.opentripplanner.street.linking.VertexLinker;
 import org.opentripplanner.street.linking.VisibilityMode;

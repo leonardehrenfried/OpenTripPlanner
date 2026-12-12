@@ -9,7 +9,6 @@ import org.opentripplanner.place.nearbystopfinder.NearbyStopFinderFactory;
 import org.opentripplanner.routing.api.request.RouteRequest;
 import org.opentripplanner.routing.linking.LinkingContext;
 import org.opentripplanner.street.api.nearbystop.NearbyStop;
-import org.opentripplanner.street.api.request.StreetSearchRequest;
 import org.opentripplanner.street.model.StreetMode;
 import org.opentripplanner.street.model.edge.ExtensionRequestContext;
 import org.opentripplanner.street.nearbystop.NearbyStopFactory;

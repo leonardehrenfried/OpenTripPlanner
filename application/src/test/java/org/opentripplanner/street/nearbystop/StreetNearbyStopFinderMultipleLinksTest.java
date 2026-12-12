@@ -4,9 +4,6 @@ import static com.google.common.truth.Truth.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.opentripplanner.place.nearbystopfinder.StreetNearbyStopFinderTest.sort;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.opentripplanner.street.nearbystop.StreetNearbyStopFinderTest.sort;
 
 import java.time.Duration;

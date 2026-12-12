@@ -61,9 +61,7 @@ public class GqlUtil {
     return ((TransmodelGraphQLRequestContext) environment.getContext()).nearbyPlaceFinder();
   }
 
-  public static LinkingNearbyStopFinder getNearbyStopFinder(
-    DataFetchingEnvironment environment
-  ) {
+  public static LinkingNearbyStopFinder getNearbyStopFinder(DataFetchingEnvironment environment) {
     return ((TransmodelGraphQLRequestContext) environment.getContext()).nearbyStopFinder();
   }
 
