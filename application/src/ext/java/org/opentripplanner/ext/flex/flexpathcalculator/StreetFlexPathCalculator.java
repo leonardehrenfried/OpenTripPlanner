@@ -3,24 +3,21 @@ package org.opentripplanner.ext.flex.flexpathcalculator;
 import java.time.Duration;
 import java.util.HashMap;
 import java.util.Map;
-import org.opentripplanner.astar.model.ShortestPathTree;
 import org.opentripplanner.framework.application.OTPRequestTimeoutException;
 import org.opentripplanner.street.api.request.StreetSearchRequest;
-import org.opentripplanner.street.api.search.StreetSkipEdgeStrategy;
+import org.opentripplanner.street.api.search.StreetSearchTree;
 import org.opentripplanner.street.model.StreetMode;
-import org.opentripplanner.street.model.edge.Edge;
 import org.opentripplanner.street.model.vertex.Vertex;
 import org.opentripplanner.street.search.StreetSearchBuilder;
-import org.opentripplanner.street.search.state.State;
 import org.opentripplanner.street.search.strategy.DominanceFunctions;
 
 /**
  * StreetFlexPathCalculator calculates the driving times and distances based on the street network
  * using the AStar algorithm.
  * <p>
- * Note that it caches the whole ShortestPathTree the first time it encounters a new fromVertex.
+ * Note that it caches the whole search tree the first time it encounters a new fromVertex.
  * Subsequent requests from the same fromVertex can fetch the path to the toVertex from the existing
- * ShortestPathTree. This one-to-many approach is needed to make the performance acceptable.
+ * search tree. This one-to-many approach is needed to make the performance acceptable.
  * <p>
  * Because we will have lots of searches with the same origin when doing access searches and a
  * lot of searches with the same destination when doing egress searches, the calculator needs to be
@@ -30,7 +27,7 @@ import org.opentripplanner.street.search.strategy.DominanceFunctions;
  */
 public class StreetFlexPathCalculator implements FlexPathCalculator {
 
-  private final Map<Vertex, ShortestPathTree<State, Edge, Vertex>> cache = new HashMap<>();
+  private final Map<Vertex, StreetSearchTree> cache = new HashMap<>();
   private final boolean reverseDirection;
   private final Duration maxFlexTripDuration;
 
@@ -51,36 +48,36 @@ public class StreetFlexPathCalculator implements FlexPathCalculator {
     Vertex originVertex = reverseDirection ? tov : fromv;
     Vertex destinationVertex = reverseDirection ? fromv : tov;
 
-    ShortestPathTree<State, Edge, Vertex> shortestPathTree;
-    if (cache.containsKey(originVertex)) {
-      shortestPathTree = cache.get(originVertex);
-    } else {
-      shortestPathTree = routeToMany(originVertex);
-      cache.put(originVertex, shortestPathTree);
-    }
-
-    var state = shortestPathTree.getState(destinationVertex);
-    if (state == null) {
+    var tree = cache.computeIfAbsent(originVertex, this::routeToMany);
+    var arrival = tree.arrivalAt(destinationVertex);
+    if (arrival == null) {
       return null;
     }
 
-    return StateToFlexPathMapper.map(state);
+    // Computing the geometry is a surprisingly expensive operation, so it is delayed until it's
+    // actually needed. Most flex paths are never shown to the user, so this improves performance
+    // quite a bit.
+    return new FlexPath(
+      (int) arrival.traversalDistance(),
+      (int) arrival.duration().toSeconds(),
+      () -> arrival.toSerializable().geometry()
+    );
   }
 
-  private ShortestPathTree<State, Edge, Vertex> routeToMany(Vertex vertex) {
+  private StreetSearchTree routeToMany(Vertex vertex) {
     // TODO: This is incorrect, the configured defaults are not used.
     var streetRequest = StreetSearchRequest.of()
       .withMode(StreetMode.CAR)
       .withArriveBy(reverseDirection)
+      .withMaxDuration(maxFlexTripDuration)
       .build();
 
     return StreetSearchBuilder.of()
       .withPreStartHook(OTPRequestTimeoutException::checkForTimeout)
-      .withSkipEdgeStrategy(StreetSkipEdgeStrategy.maxDuration(maxFlexTripDuration))
       .withDominanceFunction(new DominanceFunctions.EarliestArrival())
       .withRequest(streetRequest)
       .withFrom(reverseDirection ? null : vertex)
       .withTo(reverseDirection ? vertex : null)
-      .getShortestPathTree();
+      .getSearchTree();
   }
 }

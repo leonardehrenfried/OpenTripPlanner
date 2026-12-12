@@ -14,7 +14,6 @@ import java.util.stream.Stream;
 import org.locationtech.jts.geom.Geometry;
 import org.locationtech.jts.geom.Polygon;
 import org.locationtech.jts.geom.prep.PreparedPolygon;
-import org.opentripplanner.astar.model.ShortestPathTree;
 import org.opentripplanner.core.model.i18n.I18NString;
 import org.opentripplanner.framework.application.OTPRequestTimeoutException;
 import org.opentripplanner.graph_builder.issue.api.DataImportIssueStore;
@@ -34,8 +33,6 @@ import org.opentripplanner.osm.model.OsmRelationMember;
 import org.opentripplanner.osm.model.TraverseDirection;
 import org.opentripplanner.osm.wayproperty.WayProperties;
 import org.opentripplanner.street.api.request.StreetSearchRequest;
-import org.opentripplanner.street.api.search.StreetSkipEdgeStrategy;
-import org.opentripplanner.street.api.search.VertexArrivalView;
 import org.opentripplanner.street.geometry.LineStringShrinker;
 import org.opentripplanner.street.geometry.SphericalDistanceLibrary;
 import org.opentripplanner.street.graph.Graph;
@@ -51,7 +48,6 @@ import org.opentripplanner.street.model.vertex.IntersectionVertex;
 import org.opentripplanner.street.model.vertex.OsmVertex;
 import org.opentripplanner.street.model.vertex.Vertex;
 import org.opentripplanner.street.search.StreetSearchBuilder;
-import org.opentripplanner.street.search.state.State;
 import org.opentripplanner.street.search.strategy.DominanceFunctions;
 import org.opentripplanner.street.service.osminfo.OsmInfoGraphBuildRepository;
 import org.opentripplanner.street.service.osminfo.model.Platform;
@@ -434,24 +430,18 @@ public class WalkableAreaBuilder {
       mode = StreetMode.CAR;
     }
     // TODO: This is incorrect, the configured defaults are not used.
-    var request = StreetSearchRequest.of().withMode(mode).build();
+    var request = StreetSearchRequest.of().withMode(mode).withTraversableEdges(edges).build();
     Set<Edge> usedEdges = new HashSet<>();
     for (Vertex vertex : startingVertices) {
-      ShortestPathTree<State, Edge, Vertex> spt = StreetSearchBuilder.of()
+      var tree = StreetSearchBuilder.of()
         .withPreStartHook(OTPRequestTimeoutException::checkForTimeout)
-        .withSkipEdgeStrategy(new ListedEdgesOnly(edges))
         .withDominanceFunction(new DominanceFunctions.EarliestArrival())
         .withRequest(request)
         .withFrom(vertex)
-        .getShortestPathTree();
+        .getSearchTree();
 
       for (Vertex endVertex : startingVertices) {
-        State state = spt.getState(endVertex);
-        if (state != null) {
-          for (Edge edge : state.listBackEdges()) {
-            usedEdges.add(edge);
-          }
-        }
+        usedEdges.addAll(tree.edgesTo(endVertex));
       }
     }
     for (Edge edge : edges) {
@@ -663,13 +653,6 @@ public class WalkableAreaBuilder {
   }
 
   // ---- Inner types -------------------------------------------------------------------
-
-  record ListedEdgesOnly(Set<Edge> edges) implements StreetSkipEdgeStrategy {
-    @Override
-    public boolean shouldSkip(VertexArrivalView current, Edge edge) {
-      return !edges.contains(edge);
-    }
-  }
 
   private record NodeEdge(IntersectionVertex from, IntersectionVertex to) {}
 

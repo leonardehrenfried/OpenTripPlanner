@@ -1,5 +1,6 @@
 package org.opentripplanner.street.search;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
@@ -31,6 +32,12 @@ public class StreetSearchBuilder {
   private Set<Vertex> fromVertices;
   private Set<Vertex> toVertices;
   private RemainingWeightHeuristic<State> heuristic;
+
+  @Nullable
+  private StreetSkipEdgeStrategy skipEdgeStrategy;
+
+  @Nullable
+  private StreetTerminationStrategy terminationStrategy;
 
   public static StreetSearchBuilder of() {
     return new StreetSearchBuilder();
@@ -79,9 +86,12 @@ public class StreetSearchBuilder {
     return this;
   }
 
-  /// The search doesn't traverse the edges which `skipEdgeStrategy` skips.
+  /// The search doesn't traverse the edges which `skipEdgeStrategy` skips, in addition to the ones
+  /// the limits of the request skip, see [StreetSearchRequest#maxDuration()],
+  /// [StreetSearchRequest#maxTraversalDistanceMeters()] and
+  /// [StreetSearchRequest#traversableEdges()].
   public StreetSearchBuilder withSkipEdgeStrategy(StreetSkipEdgeStrategy skipEdgeStrategy) {
-    aStarBuilder.withSkipEdgeStrategy(skipEdgeStrategy::shouldSkip);
+    this.skipEdgeStrategy = skipEdgeStrategy;
     return this;
   }
 
@@ -90,11 +100,12 @@ public class StreetSearchBuilder {
     return this;
   }
 
-  /// The search stops once `terminationStrategy` says so.
+  /// The search stops once `terminationStrategy` says so, or once the
+  /// [StreetSearchRequest#terminationDuration()] is reached.
   public StreetSearchBuilder withTerminationStrategy(
     StreetTerminationStrategy terminationStrategy
   ) {
-    aStarBuilder.withTerminationStrategy(terminationStrategy::shouldTerminate);
+    this.terminationStrategy = terminationStrategy;
     return this;
   }
 
@@ -144,11 +155,57 @@ public class StreetSearchBuilder {
     var initialStates = State.getInitialStates(originVertices, request);
     var heuristic = initializedHeuristic(goalVertices);
 
+    var skip = combinedSkipEdgeStrategy();
+    if (skip != null) {
+      aStarBuilder.withSkipEdgeStrategy(skip::shouldSkip);
+    }
+    var terminate = combinedTerminationStrategy();
+    if (terminate != null) {
+      aStarBuilder.withTerminationStrategy(terminate::shouldTerminate);
+    }
+
     return aStarBuilder
       .withGoalVertices(goalVertices)
       .withInitialStates(initialStates)
       .withHeuristic(heuristic)
       .build();
+  }
+
+  /// The skip edge strategy of this builder combined with the limits of the request.
+  @Nullable
+  private StreetSkipEdgeStrategy combinedSkipEdgeStrategy() {
+    var strategies = new ArrayList<StreetSkipEdgeStrategy>();
+    if (skipEdgeStrategy != null) {
+      strategies.add(skipEdgeStrategy);
+    }
+    if (request.maxDuration() != null) {
+      strategies.add(StreetSkipEdgeStrategy.maxDuration(request.maxDuration()));
+    }
+    double maxDistance = request.maxTraversalDistanceMeters();
+    if (maxDistance < Double.POSITIVE_INFINITY) {
+      strategies.add((current, _) -> current.getTraversalDistanceMeters() > maxDistance);
+    }
+    var traversableEdges = request.traversableEdges();
+    if (traversableEdges != null) {
+      strategies.add((_, edge) -> !traversableEdges.contains(edge));
+    }
+    return strategies.stream().reduce(StreetSkipEdgeStrategy::or).orElse(null);
+  }
+
+  /// The termination strategy of this builder combined with the termination duration of the
+  /// request.
+  @Nullable
+  private StreetTerminationStrategy combinedTerminationStrategy() {
+    var duration = request.terminationDuration();
+    if (duration == null) {
+      return terminationStrategy;
+    }
+    var byDuration = StreetTerminationStrategy.maxDuration(duration);
+    if (terminationStrategy == null) {
+      return byDuration;
+    }
+    return current ->
+      terminationStrategy.shouldTerminate(current) || byDuration.shouldTerminate(current);
   }
 
   @Nullable

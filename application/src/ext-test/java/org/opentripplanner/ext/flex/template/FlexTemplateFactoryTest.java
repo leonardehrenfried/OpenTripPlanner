@@ -29,10 +29,8 @@ import org.opentripplanner.ext.flex.trip.UnscheduledTrip;
 import org.opentripplanner.model.PickDrop;
 import org.opentripplanner.model.StopTime;
 import org.opentripplanner.street.api.nearbystop.NearbyStop;
-import org.opentripplanner.street.api.request.StreetSearchRequest;
+import org.opentripplanner.street.api.path.TestVertexArrival;
 import org.opentripplanner.street.model.vertex.StreetLocation;
-import org.opentripplanner.street.path.DefaultVertexArrival;
-import org.opentripplanner.street.search.state.State;
 import org.opentripplanner.transit.model._data.TransitRepositoryForTest;
 import org.opentripplanner.transit.model.site.RegularStop;
 import org.opentripplanner.transit.model.site.StopLocation;
@@ -325,12 +323,9 @@ class FlexTemplateFactoryTest {
    */
   private static NearbyStop nearbyStop(StopLocation transferPoint) {
     var id = "NearbyStop:" + transferPoint.getId().getId();
-    var state = new State(
-      new StreetLocation(id, new Coordinate(0, 0), I18NString.of(id)),
-      StreetSearchRequest.of().build()
-    );
+    var vertex = new StreetLocation(id, new Coordinate(0, 0), I18NString.of(id));
     FeedScopedId stopId = transferPoint.getId();
-    return new NearbyStop(stopId, 0d, state.getVertex(), DefaultVertexArrival.of(state));
+    return new NearbyStop(stopId, 0d, vertex, TestVertexArrival.ofWalking().build());
   }
 
   private static ScheduledDeviatedTrip scheduledDeviatedFlexTrip(String id, StopTime... stopTimes) {

@@ -8,15 +8,16 @@ import static org.opentripplanner.model.plan.PlanTestConstants.T11_10;
 import static org.opentripplanner.transit.model._data.TransitRepositoryForTest.route;
 import static org.opentripplanner.transit.model._data.TransitRepositoryForTest.tripPattern;
 
+import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.opentripplanner.core.model.i18n.NonLocalizedString;
 import org.opentripplanner.model.StopTime;
-import org.opentripplanner.place.api.PlaceAtDistance;
 import org.opentripplanner.place.api.PlaceType;
 import org.opentripplanner.service.vehiclerental.model.TestVehicleRentalStationBuilder;
+import org.opentripplanner.service.vehiclerental.street.VehicleRentalPlaceVertex;
 import org.opentripplanner.street.geometry.WgsCoordinate;
-import org.opentripplanner.street.search.state.TestStateBuilder;
+import org.opentripplanner.street.model.vertex.TransitStopVertex;
 import org.opentripplanner.transit.dataimport.TimetableDataImport;
 import org.opentripplanner.transit.model._data.TransitRepositoryForTest;
 import org.opentripplanner.transit.model.basic.TransitMode;
@@ -29,7 +30,7 @@ import org.opentripplanner.transit.repository.DefaultTimetableRepository;
 import org.opentripplanner.transit.service.DefaultTransitService;
 import org.opentripplanner.transit.service.TransitRepository;
 
-public class PlaceFinderTraverseVisitorTest {
+class FilteredPlacesAtVertexTest {
 
   static TransitRepositoryForTest model = TransitRepositoryForTest.of();
   static final Station STATION1 = Station.of(id("S1"))
@@ -100,7 +101,7 @@ public class PlaceFinderTraverseVisitorTest {
 
   @Test
   void stopsOnly() {
-    var visitor = new PlaceFinderTraverseVisitor(
+    var subject = new FilteredPlacesAtVertex(
       transitService,
       List.of(TransitMode.BUS),
       List.of(PlaceType.STOP),
@@ -108,28 +109,26 @@ public class PlaceFinderTraverseVisitorTest {
       null,
       null,
       null,
-      null,
-      1,
-      500
+      null
     );
 
-    assertEquals(List.of(), visitor.placesFound);
-    var state1 = TestStateBuilder.ofWalking().streetEdge().stop(STOP1).build();
+    var found = new ArrayList<>();
+    var vertex1 = stopVertex(STOP1);
 
-    visitor.visitVertex(state1);
+    found.addAll(subject.placesAt(vertex1));
 
-    var state2 = TestStateBuilder.ofWalking().streetEdge().streetEdge().stop(STOP2).build();
-    visitor.visitVertex(state2);
-    var res = visitor.placesFound.stream().map(PlaceAtDistance::place).toList();
+    var vertex2 = stopVertex(STOP2);
+    found.addAll(subject.placesAt(vertex2));
+    var res = found;
 
     assertEquals(List.of(STOP1, STOP2), res);
 
-    visitor.visitVertex(state1);
+    found.addAll(subject.placesAt(vertex1));
   }
 
   @Test
   void stationsOnly() {
-    var visitor = new PlaceFinderTraverseVisitor(
+    var subject = new FilteredPlacesAtVertex(
       transitService,
       List.of(TransitMode.BUS),
       List.of(PlaceType.STATION),
@@ -137,28 +136,26 @@ public class PlaceFinderTraverseVisitorTest {
       null,
       null,
       null,
-      null,
-      1,
-      500
+      null
     );
 
-    assertEquals(List.of(), visitor.placesFound);
-    var state1 = TestStateBuilder.ofWalking().streetEdge().stop(STOP1).build();
+    var found = new ArrayList<>();
+    var vertex1 = stopVertex(STOP1);
 
-    visitor.visitVertex(state1);
+    found.addAll(subject.placesAt(vertex1));
 
-    var state2 = TestStateBuilder.ofWalking().streetEdge().streetEdge().stop(STOP2).build();
-    visitor.visitVertex(state2);
-    var res = visitor.placesFound.stream().map(PlaceAtDistance::place).toList();
+    var vertex2 = stopVertex(STOP2);
+    found.addAll(subject.placesAt(vertex2));
+    var res = found;
 
     assertEquals(List.of(STATION1, STATION2), res);
 
-    visitor.visitVertex(state1);
+    found.addAll(subject.placesAt(vertex1));
   }
 
   @Test
   void stopsAndStations() {
-    var visitor = new PlaceFinderTraverseVisitor(
+    var subject = new FilteredPlacesAtVertex(
       transitService,
       List.of(TransitMode.BUS),
       List.of(PlaceType.STOP, PlaceType.STATION),
@@ -166,31 +163,29 @@ public class PlaceFinderTraverseVisitorTest {
       null,
       null,
       null,
-      null,
-      1,
-      500
+      null
     );
 
-    assertEquals(List.of(), visitor.placesFound);
-    var state1 = TestStateBuilder.ofWalking().streetEdge().stop(STOP1).build();
+    var found = new ArrayList<>();
+    var vertex1 = stopVertex(STOP1);
 
-    visitor.visitVertex(state1);
+    found.addAll(subject.placesAt(vertex1));
 
-    var state2 = TestStateBuilder.ofWalking().streetEdge().streetEdge().stop(STOP3).build();
-    visitor.visitVertex(state2);
+    var vertex2 = stopVertex(STOP3);
+    found.addAll(subject.placesAt(vertex2));
 
     // Revisited stop should not be added to found places
-    visitor.visitVertex(state1);
-    var res = visitor.placesFound.stream().map(PlaceAtDistance::place).toList();
+    found.addAll(subject.placesAt(vertex1));
+    var res = found;
 
     assertEquals(List.of(STATION1, STOP3), res);
 
-    visitor.visitVertex(state1);
+    found.addAll(subject.placesAt(vertex1));
   }
 
   @Test
   void stopsAndStationsWithStationFilter() {
-    var visitor = new PlaceFinderTraverseVisitor(
+    var subject = new FilteredPlacesAtVertex(
       transitService,
       List.of(TransitMode.BUS),
       List.of(PlaceType.STOP, PlaceType.STATION),
@@ -198,34 +193,32 @@ public class PlaceFinderTraverseVisitorTest {
       List.of(STATION1.getId()),
       null,
       null,
-      null,
-      1,
-      500
+      null
     );
 
-    assertEquals(List.of(), visitor.placesFound);
-    var state1 = TestStateBuilder.ofWalking().streetEdge().stop(STOP1).build();
+    var found = new ArrayList<>();
+    var vertex1 = stopVertex(STOP1);
 
-    visitor.visitVertex(state1);
+    found.addAll(subject.placesAt(vertex1));
 
-    var state2 = TestStateBuilder.ofWalking().streetEdge().streetEdge().stop(STOP2).build();
-    visitor.visitVertex(state2);
+    var vertex2 = stopVertex(STOP2);
+    found.addAll(subject.placesAt(vertex2));
 
-    var state3 = TestStateBuilder.ofWalking().streetEdge().streetEdge().stop(STOP3).build();
-    visitor.visitVertex(state3);
+    var vertex3 = stopVertex(STOP3);
+    found.addAll(subject.placesAt(vertex3));
 
-    var res = visitor.placesFound.stream().map(PlaceAtDistance::place).toList();
+    var res = found;
 
     // Stop 3 should be included as it is not part of a station.
     // Stop 2 should not be included as its parent station is not included in the station filter.
     assertEquals(List.of(STATION1, STOP3), res);
 
-    visitor.visitVertex(state1);
+    found.addAll(subject.placesAt(vertex1));
   }
 
   @Test
   void stopsAndStationsWithStopFilter() {
-    var visitor = new PlaceFinderTraverseVisitor(
+    var subject = new FilteredPlacesAtVertex(
       transitService,
       List.of(TransitMode.BUS),
       List.of(PlaceType.STOP, PlaceType.STATION),
@@ -233,33 +226,31 @@ public class PlaceFinderTraverseVisitorTest {
       null,
       null,
       null,
-      null,
-      1,
-      500
+      null
     );
 
-    assertEquals(List.of(), visitor.placesFound);
-    var state1 = TestStateBuilder.ofWalking().streetEdge().stop(STOP1).build();
+    var found = new ArrayList<>();
+    var vertex1 = stopVertex(STOP1);
 
-    visitor.visitVertex(state1);
+    found.addAll(subject.placesAt(vertex1));
 
-    var state2 = TestStateBuilder.ofWalking().streetEdge().streetEdge().stop(STOP2).build();
-    visitor.visitVertex(state2);
+    var vertex2 = stopVertex(STOP2);
+    found.addAll(subject.placesAt(vertex2));
 
-    var state3 = TestStateBuilder.ofWalking().streetEdge().streetEdge().stop(STOP3).build();
-    visitor.visitVertex(state3);
+    var vertex3 = stopVertex(STOP3);
+    found.addAll(subject.placesAt(vertex3));
 
-    var res = visitor.placesFound.stream().map(PlaceAtDistance::place).toList();
+    var res = found;
 
     // Stop 3 should not be included as it is included in the stop filter
     assertEquals(List.of(STATION1, STATION2), res);
 
-    visitor.visitVertex(state1);
+    found.addAll(subject.placesAt(vertex1));
   }
 
   @Test
   void stopsAndStationsWithStopAndStationFilter() {
-    var visitor = new PlaceFinderTraverseVisitor(
+    var subject = new FilteredPlacesAtVertex(
       transitService,
       List.of(TransitMode.BUS),
       List.of(PlaceType.STOP, PlaceType.STATION),
@@ -267,35 +258,33 @@ public class PlaceFinderTraverseVisitorTest {
       List.of(STATION1.getId()),
       null,
       null,
-      null,
-      1,
-      500
+      null
     );
 
-    assertEquals(List.of(), visitor.placesFound);
-    var state1 = TestStateBuilder.ofWalking().streetEdge().stop(STOP1).build();
+    var found = new ArrayList<>();
+    var vertex1 = stopVertex(STOP1);
 
-    visitor.visitVertex(state1);
+    found.addAll(subject.placesAt(vertex1));
 
-    var state2 = TestStateBuilder.ofWalking().streetEdge().streetEdge().stop(STOP2).build();
-    visitor.visitVertex(state2);
+    var vertex2 = stopVertex(STOP2);
+    found.addAll(subject.placesAt(vertex2));
 
-    var state3 = TestStateBuilder.ofWalking().streetEdge().streetEdge().stop(STOP3).build();
-    visitor.visitVertex(state3);
+    var vertex3 = stopVertex(STOP3);
+    found.addAll(subject.placesAt(vertex3));
 
-    var state4 = TestStateBuilder.ofWalking().streetEdge().streetEdge().stop(STOP4).build();
-    visitor.visitVertex(state4);
+    var vertex4 = stopVertex(STOP4);
+    found.addAll(subject.placesAt(vertex4));
 
-    var res = visitor.placesFound.stream().map(PlaceAtDistance::place).toList();
+    var res = found;
 
     assertEquals(List.of(STATION1, STOP4), res);
 
-    visitor.visitVertex(state1);
+    found.addAll(subject.placesAt(vertex1));
   }
 
   @Test
   void rentalStation() {
-    var visitor = new PlaceFinderTraverseVisitor(
+    var subject = new FilteredPlacesAtVertex(
       transitService,
       null,
       List.of(PlaceType.VEHICLE_RENT),
@@ -303,23 +292,21 @@ public class PlaceFinderTraverseVisitorTest {
       null,
       null,
       null,
-      null,
-      1,
-      500
+      null
     );
     var station = new TestVehicleRentalStationBuilder().build();
-    assertEquals(List.of(), visitor.placesFound);
-    var state1 = TestStateBuilder.ofWalking().rentalStation(station).build();
-    visitor.visitVertex(state1);
+    var found = new ArrayList<>();
+    var vertex1 = new VehicleRentalPlaceVertex(station);
+    found.addAll(subject.placesAt(vertex1));
 
-    var res = visitor.placesFound.stream().map(PlaceAtDistance::place).toList();
+    var res = found;
 
     assertEquals(List.of(station), res);
   }
 
   @Test
   void rentalStationWithNetworksFilter() {
-    var visitor = new PlaceFinderTraverseVisitor(
+    var subject = new FilteredPlacesAtVertex(
       transitService,
       null,
       List.of(PlaceType.VEHICLE_RENT),
@@ -327,20 +314,18 @@ public class PlaceFinderTraverseVisitorTest {
       null,
       null,
       null,
-      List.of("Network-1"),
-      1,
-      500
+      List.of("Network-1")
     );
     var station = new TestVehicleRentalStationBuilder().build();
-    assertEquals(List.of(), visitor.placesFound);
-    var state1 = TestStateBuilder.ofWalking().rentalStation(station).build();
-    visitor.visitVertex(state1);
+    var found = new ArrayList<>();
+    var vertex1 = new VehicleRentalPlaceVertex(station);
+    found.addAll(subject.placesAt(vertex1));
 
-    var res = visitor.placesFound.stream().map(PlaceAtDistance::place).toList();
+    var res = found;
 
     assertEquals(List.of(station), res);
 
-    visitor = new PlaceFinderTraverseVisitor(
+    subject = new FilteredPlacesAtVertex(
       transitService,
       null,
       List.of(PlaceType.VEHICLE_RENT),
@@ -348,17 +333,19 @@ public class PlaceFinderTraverseVisitorTest {
       null,
       null,
       null,
-      List.of("Network-2"),
-      1,
-      500
+      List.of("Network-2")
     );
 
-    assertEquals(List.of(), visitor.placesFound);
-    state1 = TestStateBuilder.ofWalking().rentalStation(station).build();
-    visitor.visitVertex(state1);
+    found.clear();
+    vertex1 = new VehicleRentalPlaceVertex(station);
+    found.addAll(subject.placesAt(vertex1));
 
-    res = visitor.placesFound.stream().map(PlaceAtDistance::place).toList();
+    res = found;
 
     assertEquals(List.of(), res);
+  }
+
+  private static TransitStopVertex stopVertex(RegularStop stop) {
+    return TransitStopVertex.of().withId(stop.getId()).withPoint(stop.getGeometry()).build();
   }
 }

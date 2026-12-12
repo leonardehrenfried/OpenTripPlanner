@@ -5,11 +5,13 @@ import java.util.List;
 import java.util.stream.IntStream;
 import org.opentripplanner.ext.carpooling.street.RoutedSegment;
 import org.opentripplanner.street.api.path.StreetPath;
-import org.opentripplanner.street.api.path.TestStreetPathHelper;
-import org.opentripplanner.street.search.state.TestStateBuilder;
+import org.opentripplanner.street.api.path.TestStreetLeg;
+import org.opentripplanner.street.api.path.TestStreetPath;
+import org.opentripplanner.street.model.StreetModelForTest;
+import org.opentripplanner.street.model.StreetTraversalPermission;
 
 /**
- * Builder for creating StreetPath objects for carpooling tests using real State chains.
+ * Builder for creating StreetPath objects for carpooling tests.
  */
 public class CarpoolStreetPathBuilder {
 
@@ -24,22 +26,33 @@ public class CarpoolStreetPathBuilder {
   }
 
   /**
-   * Creates a StreetPath with specified duration using State chain. Uses a single edge with floor
-   * distance to avoid rounding errors: the edge traversal applies ceiling when converting to
-   * milliseconds, and State.getTime() applies ceiling when converting to seconds, so floor distance
-   * ensures the final second-precision duration matches the requested value.
+   * Creates a StreetPath with a single walking leg of the given duration along a street named
+   * "segment-0".
    *
    * @param duration Total duration for the path
-   * @return StreetPath with real State objects and accurate timing
    */
   public static StreetPath createStreetPath(Duration duration) {
-    var builder = TestStateBuilder.ofWalking();
-
-    int distanceMeters = (int) (duration.toSeconds() * WALKING_SPEED_MPS);
-
-    builder.streetEdge("segment-0", distanceMeters);
-
-    return TestStreetPathHelper.path(builder.build());
+    double distanceMeters = duration.toSeconds() * WALKING_SPEED_MPS;
+    // The street edge between the vertices names the first one, see
+    // StreetVertex#getIntersectionName().
+    var from = StreetModelForTest.intersectionVertex(1, 1);
+    var to = StreetModelForTest.intersectionVertex(2, 2);
+    StreetModelForTest.streetEdgeBuilder(
+      from,
+      to,
+      distanceMeters,
+      StreetTraversalPermission.PEDESTRIAN
+    )
+      .withName("segment-0")
+      .buildAndConnect();
+    return TestStreetPath.of(
+      TestStreetLeg.of()
+        .withFrom(from)
+        .withTo(to)
+        .withDuration(duration)
+        .withDistanceMeters(distanceMeters)
+        .build()
+    );
   }
 
   /** A driver route segment of the given duration, wrapping {@link #createStreetPath(Duration)}. */

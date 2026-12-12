@@ -1,8 +1,11 @@
 package org.opentripplanner.street.api.search;
 
 import java.time.Duration;
+import java.util.List;
 import org.jspecify.annotations.Nullable;
 import org.opentripplanner.street.api.path.StreetPath;
+import org.opentripplanner.street.api.path.VertexArrival;
+import org.opentripplanner.street.model.edge.Edge;
 import org.opentripplanner.street.model.vertex.Vertex;
 
 /// The cheapest arrivals of a street search at all the vertices it has reached.
@@ -20,4 +23,14 @@ public interface StreetSearchTree {
   /// the search didn't reach it.
   @Nullable
   StreetPath pathAt(Vertex vertex);
+
+  /// The cheapest arrival at `vertex`, or null if the search didn't reach it. Reading its duration,
+  /// cost and distance is cheap, building its path is not, see [VertexArrival].
+  @Nullable
+  VertexArrival arrivalAt(Vertex vertex);
+
+  /// The edges of the cheapest path to `vertex` in chronological order, empty if the search didn't
+  /// reach it or it is where the search started. Unlike [#pathAt(Vertex)] this doesn't compute the
+  /// times and costs along the path.
+  List<Edge> edgesTo(Vertex vertex);
 }

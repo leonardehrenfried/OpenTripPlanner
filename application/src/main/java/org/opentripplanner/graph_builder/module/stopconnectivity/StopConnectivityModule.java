@@ -8,7 +8,6 @@ import org.opentripplanner.graph_builder.issue.api.DataImportIssueStore;
 import org.opentripplanner.graph_builder.issues.IsolatedStop;
 import org.opentripplanner.graph_builder.model.GraphBuilderModule;
 import org.opentripplanner.street.api.request.StreetSearchRequest;
-import org.opentripplanner.street.api.search.StreetTerminationStrategy;
 import org.opentripplanner.street.graph.Graph;
 import org.opentripplanner.street.model.StreetMode;
 import org.opentripplanner.street.model.vertex.TransitStopVertex;
@@ -87,13 +86,17 @@ public class StopConnectivityModule implements GraphBuilderModule {
   ) {
     var spt = StreetSearchBuilder.of()
       .withPreStartHook(() -> {})
-      .withRequest(StreetSearchRequest.of().withMode(StreetMode.WALK).build())
+      .withRequest(
+        StreetSearchRequest.of()
+          .withMode(StreetMode.WALK)
+          // If we hard-terminate the search when reaching DURATION we never exceed it and the
+          // check below never considers a state to be allowing DURATION minutes of walking.
+          // Therefore, we add a minute to make sure that we really cross the duration limit. We
+          // then hard-terminate the search at DURATION+1m.
+          .withTerminationDuration(DURATION.plusMinutes(1))
+          .build()
+      )
       .withFrom(stop)
-      // If we hard-terminate the search when reaching DURATION we never exceed it and the
-      // check below never considers a state to be allowing DURATION minutes of walking.
-      // Therefore, we add a minute to make sure that we really cross the duration limit. We then
-      // hard-terminate the search at DURATION+1m.
-      .withTerminationStrategy(StreetTerminationStrategy.maxDuration(DURATION.plusMinutes(1)))
       .getSearchTree();
 
     progress.step(i -> LOG.info(i));

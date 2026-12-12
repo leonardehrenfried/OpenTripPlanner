@@ -5,31 +5,26 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
-import org.opentripplanner.astar.spi.TraverseVisitor;
 import org.opentripplanner.core.model.id.FeedScopedId;
 import org.opentripplanner.place.api.PatternAtStop;
-import org.opentripplanner.place.api.PlaceAtDistance;
 import org.opentripplanner.place.api.PlaceType;
 import org.opentripplanner.service.vehicleparking.model.VehicleParking;
 import org.opentripplanner.service.vehiclerental.model.VehicleRentalPlace;
 import org.opentripplanner.service.vehiclerental.street.VehicleRentalPlaceVertex;
-import org.opentripplanner.street.api.search.StreetSkipEdgeStrategy;
-import org.opentripplanner.street.model.edge.Edge;
+import org.opentripplanner.street.api.nearbyplace.PlacesAtVertex;
 import org.opentripplanner.street.model.vertex.TransitStopVertex;
 import org.opentripplanner.street.model.vertex.VehicleParkingEntranceVertex;
 import org.opentripplanner.street.model.vertex.Vertex;
-import org.opentripplanner.street.search.state.State;
 import org.opentripplanner.transit.model.basic.TransitMode;
 import org.opentripplanner.transit.model.network.TripPattern;
 import org.opentripplanner.transit.model.site.RegularStop;
 import org.opentripplanner.transit.service.TransitService;
 
-/**
- * A TraverseVisitor used in finding various types of places while walking the street graph.
- */
-class PlaceFinderTraverseVisitor implements TraverseVisitor<State, Edge> {
+/// The places at a vertex which the [StreetNearbyPlaceFinder] returns: the stops, stations and
+/// patterns of the transit service, the vehicle rental places and the vehicle parking lots,
+/// filtered as requested. A place is only returned the first time it is found.
+class FilteredPlacesAtVertex implements PlacesAtVertex<Object> {
 
-  public final List<PlaceAtDistance> placesFound = new ArrayList<>();
   private final TransitService transitService;
   private final Set<TransitMode> filterByModes;
   private final Set<FeedScopedId> filterByStops;
@@ -47,8 +42,6 @@ class PlaceFinderTraverseVisitor implements TraverseVisitor<State, Edge> {
   private final boolean includeCarParking;
   private final boolean includeBikeParking;
   private final boolean includeStations;
-  private final int maxResults;
-  private final double radiusMeters;
 
   /**
    * @param transitService             A TransitService used in finding information about the
@@ -64,9 +57,8 @@ class PlaceFinderTraverseVisitor implements TraverseVisitor<State, Edge> {
    *                                   disable the filtering.
    * @param filterByBikeRentalStations A list of VehicleRentalStation ids to use in filtering. Use
    *                                   null to disable the filtering.
-   * @param maxResults                 Maximum number of results to return.
    */
-  PlaceFinderTraverseVisitor(
+  FilteredPlacesAtVertex(
     TransitService transitService,
     List<TransitMode> filterByModes,
     List<PlaceType> filterByPlaceTypes,
@@ -74,9 +66,7 @@ class PlaceFinderTraverseVisitor implements TraverseVisitor<State, Edge> {
     List<FeedScopedId> filterByStations,
     List<FeedScopedId> filterByRoutes,
     List<String> filterByBikeRentalStations,
-    List<String> filterByNetwork,
-    int maxResults,
-    double radiusMeters
+    List<String> filterByNetwork
   ) {
     if (filterByPlaceTypes == null || filterByPlaceTypes.isEmpty()) {
       throw new IllegalArgumentException("No place type filter was included in request");
@@ -96,57 +86,21 @@ class PlaceFinderTraverseVisitor implements TraverseVisitor<State, Edge> {
     includeCarParking = shouldInclude(filterByPlaceTypes, PlaceType.CAR_PARK);
     includeBikeParking = shouldInclude(filterByPlaceTypes, PlaceType.BIKE_PARK);
     includeStations = shouldInclude(filterByPlaceTypes, PlaceType.STATION);
-    this.maxResults = maxResults;
-
-    this.radiusMeters = radiusMeters;
   }
 
   @Override
-  public void visitEdge(Edge edge) {}
-
-  @Override
-  public void visitVertex(State state) {
-    Vertex vertex = state.getVertex();
-    double distance = state.getTraversalDistanceMeters();
+  public List<Object> placesAt(Vertex vertex) {
+    var places = new ArrayList<>();
     if (vertex instanceof TransitStopVertex transitVertex) {
       var stop = Objects.requireNonNull(transitService.getRegularStop(transitVertex.getId()));
-      handleStop(stop, distance);
-      handlePatternsAtStop(stop, distance);
+      handleStop(stop, places);
+      handlePatternsAtStop(stop, places);
     } else if (vertex instanceof VehicleRentalPlaceVertex rentalVertex) {
-      handleVehicleRental(rentalVertex.getStation(), distance);
+      handleVehicleRental(rentalVertex.getStation(), places);
     } else if (vertex instanceof VehicleParkingEntranceVertex parkingVertex) {
-      handleParking(parkingVertex.getVehicleParking(), distance);
+      handleParking(parkingVertex.getVehicleParking(), places);
     }
-  }
-
-  @Override
-  public void visitEnqueue() {}
-
-  /**
-   * @return A SkipEdgeStrategy to be used with this TraverseVisitor. It skips edges when either the
-   *         maximum number of places or the furthest distance has been reached. However, when the
-   *         maximum number of places has been reached, it continues searching along other paths
-   *         until the distance of the place that is furthest away. This is to account for the fact
-   *         that the a star does not traverse edges ordered by distance.
-   */
-  StreetSkipEdgeStrategy getSkipEdgeStrategy() {
-    return (current, edge) -> {
-      double furthestDistance = radiusMeters;
-
-      if (
-        PlaceFinderTraverseVisitor.this.placesFound.size() >=
-        PlaceFinderTraverseVisitor.this.maxResults
-      ) {
-        furthestDistance = 0;
-        for (PlaceAtDistance pad : PlaceFinderTraverseVisitor.this.placesFound) {
-          if (pad.distance() > furthestDistance) {
-            furthestDistance = pad.distance();
-          }
-        }
-      }
-
-      return current.getTraversalDistanceMeters() > furthestDistance;
-    };
+    return places;
   }
 
   private static <T> Set<T> toSet(List<T> list) {
@@ -156,17 +110,17 @@ class PlaceFinderTraverseVisitor implements TraverseVisitor<State, Edge> {
     return Set.copyOf(list);
   }
 
-  private void handleParking(VehicleParking parking, double distance) {
+  private void handleParking(VehicleParking parking, List<Object> places) {
     if (!seenParkingLots.contains(parking.getId())) {
       if (includeBikeParking && parking.hasBicyclePlaces()) {
-        placesFound.add(new PlaceAtDistance(parking, distance));
+        places.add(parking);
         seenParkingLots.add(parking.getId());
       }
       // make sure that we don't add the same place twice if it has bike and car parking spaces
       if (
         includeCarParking && parking.hasAnyCarPlaces() && !seenParkingLots.contains(parking.getId())
       ) {
-        placesFound.add(new PlaceAtDistance(parking, distance));
+        places.add(parking);
         seenParkingLots.add(parking.getId());
       }
     }
@@ -211,7 +165,7 @@ class PlaceFinderTraverseVisitor implements TraverseVisitor<State, Edge> {
     return stop.isPartOfStation() && !stopIsIncludedByStationFilter(stop);
   }
 
-  private void handleStop(RegularStop stop, double distance) {
+  private void handleStop(RegularStop stop, List<Object> places) {
     // Do not consider stop if it is not included in the stop or mode filter
     // or if it or its parent station has already been seen.
     if (
@@ -226,14 +180,14 @@ class PlaceFinderTraverseVisitor implements TraverseVisitor<State, Edge> {
 
     if (includeStations && stop.getParentStation() != null) {
       seenStops.add(stop.getParentStation().getId());
-      placesFound.add(new PlaceAtDistance(stop.getParentStation(), distance));
+      places.add(stop.getParentStation());
     } else if (includeStops) {
       seenStops.add(stop.getId());
-      placesFound.add(new PlaceAtDistance(stop, distance));
+      places.add(stop);
     }
   }
 
-  private void handlePatternsAtStop(RegularStop stop, double distance) {
+  private void handlePatternsAtStop(RegularStop stop, List<Object> places) {
     if (includePatternAtStops) {
       List<TripPattern> patterns = transitService
         .findPatterns(stop)
@@ -248,16 +202,14 @@ class PlaceFinderTraverseVisitor implements TraverseVisitor<State, Edge> {
       for (TripPattern pattern : patterns) {
         String seenKey = pattern.getRoute().getId().toString() + ":" + pattern.getId().toString();
         if (!seenPatternAtStops.contains(seenKey)) {
-          PatternAtStop row = new PatternAtStop(stop, pattern);
-          PlaceAtDistance place = new PlaceAtDistance(row, distance);
-          placesFound.add(place);
+          places.add(new PatternAtStop(stop, pattern));
           seenPatternAtStops.add(seenKey);
         }
       }
     }
   }
 
-  private void handleVehicleRental(VehicleRentalPlace station, double distance) {
+  private void handleVehicleRental(VehicleRentalPlace station, List<Object> places) {
     if (!includeVehicleRentals) {
       return;
     }
@@ -271,6 +223,6 @@ class PlaceFinderTraverseVisitor implements TraverseVisitor<State, Edge> {
       return;
     }
     seenVehicleRentalPlaces.add(station.id());
-    placesFound.add(new PlaceAtDistance(station, distance));
+    places.add(station);
   }
 }

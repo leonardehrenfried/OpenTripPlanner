@@ -922,7 +922,7 @@ public class StreetEdge
     s1.incrementTraversalDistanceMeters(getDistanceWithElevation());
 
     if (costExtension != null) {
-      weight += costExtension.calculateExtraCost(s0, length_mm, traverseMode);
+      weight += costExtension.calculateExtraCost(s0.getRequest(), length_mm, traverseMode);
     }
 
     s1.incrementTimeInMilliseconds(time_ms);

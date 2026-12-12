@@ -15,9 +15,9 @@ import org.opentripplanner.core.model.id.FeedScopedId;
 import org.opentripplanner.place.nearbystopfinder.NearbyStopFinderFactory;
 import org.opentripplanner.street.api.nearbystop.LinkingNearbyStopFinder;
 import org.opentripplanner.street.api.nearbystop.NearbyStop;
+import org.opentripplanner.street.api.path.TestVertexArrival;
 import org.opentripplanner.street.geometry.WgsCoordinate;
-import org.opentripplanner.street.path.DefaultVertexArrival;
-import org.opentripplanner.street.search.state.TestStateBuilder;
+import org.opentripplanner.street.model.StreetModelForTest;
 import org.opentripplanner.transit.model.TransitTestEnvironment;
 import org.opentripplanner.transit.model.TransitTestEnvironmentBuilder;
 import org.opentripplanner.transit.model.TripInput;
@@ -92,9 +92,9 @@ class CallAtStopServiceTest {
   @Test
   void coordinates() {
     LinkingNearbyStopFinder finder = (coordinate, radiusMeters) -> {
-      var state = TestStateBuilder.ofWalking().streetEdge().build();
+      var vertex = StreetModelForTest.intersectionVertex(1, 1);
       return List.of(
-        new NearbyStop(STOP_A.getId(), 100, state.getVertex(), DefaultVertexArrival.of(state))
+        new NearbyStop(STOP_A.getId(), 100, vertex, TestVertexArrival.ofWalking().build())
       );
     };
     var env = envBuilder.addTrip(TRIP_INPUT).build();

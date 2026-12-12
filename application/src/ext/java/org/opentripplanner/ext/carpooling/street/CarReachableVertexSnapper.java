@@ -155,12 +155,13 @@ public final class CarReachableVertexSnapper {
     var request = StreetSearchRequest.copyOf(baseRequest)
       .withMode(StreetMode.WALK)
       .withArriveBy(arriveBy)
+      .withMaxDuration(maxWalk)
       .build();
     // No heuristic is available since there is no fixed destination.
     var builder = StreetSearchBuilder.of()
       .withPreStartHook(OTPRequestTimeoutException::checkForTimeout)
       .withRequest(request)
-      .withSkipEdgeStrategy(scope.or(StreetSkipEdgeStrategy.maxDuration(maxWalk)))
+      .withSkipEdgeStrategy(scope)
       .withDominanceFunction(new DominanceFunctions.MinimumWeight())
       .withTerminationStrategy(terminator);
     // Reverse search starts from toVertices, forward from fromVertices.

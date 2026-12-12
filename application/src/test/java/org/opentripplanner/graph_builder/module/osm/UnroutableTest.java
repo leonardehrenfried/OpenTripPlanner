@@ -4,7 +4,6 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.opentripplanner.astar.model.ShortestPathTree;
 import org.opentripplanner.osm.DefaultOsmProvider;
 import org.opentripplanner.street.api.request.StreetSearchRequest;
 import org.opentripplanner.street.graph.Graph;
@@ -14,7 +13,6 @@ import org.opentripplanner.street.model.vertex.Vertex;
 import org.opentripplanner.street.model.vertex.VertexLabel;
 import org.opentripplanner.street.search.EuclideanRemainingWeightHeuristic;
 import org.opentripplanner.street.search.StreetSearchBuilder;
-import org.opentripplanner.street.search.state.State;
 import org.opentripplanner.test.support.ResourceLoader;
 
 /**
@@ -54,24 +52,21 @@ class UnroutableTest {
 
     Vertex from = graph.getVertex(VertexLabel.osm(2003617278));
     Vertex to = graph.getVertex(VertexLabel.osm(40446276));
-    ShortestPathTree<State, Edge, Vertex> spt = StreetSearchBuilder.of()
+    var tree = StreetSearchBuilder.of()
       .withHeuristic(new EuclideanRemainingWeightHeuristic())
       .withRequest(request)
       .withFrom(from)
       .withTo(to)
-      .getShortestPathTree();
+      .getSearchTree();
 
-    State state = spt.getState(to);
     // At the time of writing this test, the router simply doesn't find a path at all when highway=construction
-    // is filtered out, thus the null check.
-    if (state != null) {
-      for (Edge edge : state.listBackEdges()) {
-        assertNotEquals(
-          "Path should not use the as-yet unbuilt Tilikum Crossing bridge.",
-          "Tilikum Crossing",
-          edge.getDefaultName()
-        );
-      }
+    // is filtered out, so there may be no edges to check.
+    for (Edge edge : tree.edgesTo(to)) {
+      assertNotEquals(
+        "Path should not use the as-yet unbuilt Tilikum Crossing bridge.",
+        "Tilikum Crossing",
+        edge.getDefaultName()
+      );
     }
   }
 }

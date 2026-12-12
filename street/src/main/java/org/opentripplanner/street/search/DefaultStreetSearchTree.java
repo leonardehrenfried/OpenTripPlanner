@@ -1,9 +1,12 @@
 package org.opentripplanner.street.search;
 
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
 import org.jspecify.annotations.Nullable;
 import org.opentripplanner.astar.model.ShortestPathTree;
 import org.opentripplanner.street.api.path.StreetPath;
+import org.opentripplanner.street.api.path.VertexArrival;
 import org.opentripplanner.street.api.search.StreetSearchTree;
 import org.opentripplanner.street.model.edge.Edge;
 import org.opentripplanner.street.model.vertex.Vertex;
@@ -37,5 +40,26 @@ final class DefaultStreetSearchTree implements StreetSearchTree {
   public StreetPath pathAt(Vertex vertex) {
     var state = tree.getState(vertex);
     return state == null ? null : DefaultVertexArrival.of(state).toPath();
+  }
+
+  @Override
+  @Nullable
+  public VertexArrival arrivalAt(Vertex vertex) {
+    var state = tree.getState(vertex);
+    return state == null ? null : DefaultVertexArrival.of(state);
+  }
+
+  @Override
+  public List<Edge> edgesTo(Vertex vertex) {
+    var state = tree.getState(vertex);
+    if (state == null) {
+      return List.of();
+    }
+    var edges = new ArrayList<Edge>();
+    for (Edge edge : state.listBackEdges()) {
+      edges.add(edge);
+    }
+    // An arriveBy search walks backward in time, so its back edges are already chronological
+    return state.getRequest().arriveBy() ? edges : edges.reversed();
   }
 }

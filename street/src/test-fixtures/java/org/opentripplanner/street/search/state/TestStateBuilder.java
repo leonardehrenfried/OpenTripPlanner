@@ -10,6 +10,7 @@ import java.util.function.Consumer;
 import org.jspecify.annotations.Nullable;
 import org.opentripplanner.core.model.accessibility.Accessibility;
 import org.opentripplanner.core.model.i18n.I18NString;
+import org.opentripplanner.core.model.id.FeedScopedId;
 import org.opentripplanner.service.vehiclerental.model.TestFreeFloatingRentalVehicleBuilder;
 import org.opentripplanner.service.vehiclerental.model.TestVehicleRentalStationBuilder;
 import org.opentripplanner.service.vehiclerental.model.VehicleRentalPlace;
@@ -18,11 +19,13 @@ import org.opentripplanner.service.vehiclerental.street.StreetVehicleRentalLink;
 import org.opentripplanner.service.vehiclerental.street.VehicleRentalEdge;
 import org.opentripplanner.service.vehiclerental.street.VehicleRentalPlaceVertex;
 import org.opentripplanner.street.api.request.StreetSearchRequest;
+import org.opentripplanner.street.geometry.GeometryUtils;
 import org.opentripplanner.street.geometry.WgsCoordinate;
 import org.opentripplanner.street.model.RentalFormFactor;
 import org.opentripplanner.street.model.StreetMode;
 import org.opentripplanner.street.model.StreetModelFactory;
 import org.opentripplanner.street.model.StreetTraversalPermission;
+import org.opentripplanner.street.model.edge.Edge;
 import org.opentripplanner.street.model.edge.ElevatorAlightEdge;
 import org.opentripplanner.street.model.edge.ElevatorBoardEdge;
 import org.opentripplanner.street.model.edge.ElevatorHopEdge;
@@ -30,10 +33,12 @@ import org.opentripplanner.street.model.edge.EscalatorEdge;
 import org.opentripplanner.street.model.edge.PathwayEdge;
 import org.opentripplanner.street.model.edge.StreetEdgeBuilder;
 import org.opentripplanner.street.model.edge.StreetTransitEntranceLink;
+import org.opentripplanner.street.model.edge.StreetTransitStopLink;
 import org.opentripplanner.street.model.edge.TestEdge;
 import org.opentripplanner.street.model.vertex.ElevatorHopVertex;
 import org.opentripplanner.street.model.vertex.StationEntranceVertex;
 import org.opentripplanner.street.model.vertex.StreetVertex;
+import org.opentripplanner.street.model.vertex.TransitStopVertex;
 import org.opentripplanner.street.search.TraverseMode;
 
 /**
@@ -354,6 +359,22 @@ public class TestStateBuilder {
 
     var link = StreetVehicleRentalLink.createStreetVehicleRentalLink(from, to);
     currentState = link.traverse(currentState)[0];
+    return this;
+  }
+
+  /// Add a state that arrives at the vertex of the stop with the given id, at the coordinate of
+  /// the current vertex.
+  public TestStateBuilder stop(FeedScopedId stopId) {
+    var from = (StreetVertex) currentState.vertex;
+    var to = TransitStopVertex.of()
+      .withId(stopId)
+      .withPoint(GeometryUtils.getGeometryFactory().createPoint(from.getCoordinate()))
+      .build();
+
+    Edge edge = currentState.getRequest().arriveBy()
+      ? StreetTransitStopLink.createStreetTransitStopLink(to, from)
+      : StreetTransitStopLink.createStreetTransitStopLink(from, to);
+    currentState = requireSingleState(edge.traverse(currentState));
     return this;
   }
 

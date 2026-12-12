@@ -460,12 +460,7 @@ public final class State implements AStarState<State, Edge, Vertex>, VertexArriv
   public <T extends ExtensionRequestContext> Optional<T> getExtensionRequestContext(
     Class<T> ofType
   ) {
-    for (var it : request.listExtensionRequestContexts()) {
-      if (ofType.isAssignableFrom(it.getClass())) {
-        return Optional.of((T) it);
-      }
-    }
-    return Optional.empty();
+    return request.extensionRequestContext(ofType);
   }
 
   public Set<GeofencingZone> getCurrentGeofencingZones() {

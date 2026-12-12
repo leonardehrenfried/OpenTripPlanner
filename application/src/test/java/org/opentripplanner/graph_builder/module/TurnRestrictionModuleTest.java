@@ -2,7 +2,7 @@ package org.opentripplanner.graph_builder.module;
 
 import static com.google.common.truth.Truth.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.util.ArrayList;
@@ -11,8 +11,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.opentripplanner.ConstantsForTests;
-import org.opentripplanner.astar.model.ShortestPathTree;
-import org.opentripplanner.street.api.path.TestStreetPathHelper;
 import org.opentripplanner.street.api.request.StreetSearchRequest;
 import org.opentripplanner.street.graph.Graph;
 import org.opentripplanner.street.graph.summary.GraphSummarizer;
@@ -25,11 +23,9 @@ import org.opentripplanner.street.model.edge.StreetEdge;
 import org.opentripplanner.street.model.edge.StreetEdgeBuilder;
 import org.opentripplanner.street.model.vertex.OsmVertex;
 import org.opentripplanner.street.model.vertex.StreetVertex;
-import org.opentripplanner.street.model.vertex.Vertex;
 import org.opentripplanner.street.search.StreetSearchBuilder;
 import org.opentripplanner.street.search.TraverseMode;
 import org.opentripplanner.street.search.TraverseModeSet;
-import org.opentripplanner.street.search.state.State;
 import org.opentripplanner.street.service.osminfo.internal.DefaultOsmInfoGraphBuildRepository;
 import org.opentripplanner.test.support.ResourceLoader;
 
@@ -353,18 +349,18 @@ public class TurnRestrictionModuleTest {
 
     var request = StreetSearchRequest.of().withMode(StreetMode.CAR).build();
 
-    ShortestPathTree<State, Edge, Vertex> spt = StreetSearchBuilder.of()
+    var edges = StreetSearchBuilder.of()
       .withRequest(request)
       .withFrom(A)
       .withTo(F)
-      .getShortestPathTree();
-    List<State> states = TestStreetPathHelper.states(spt.getState(F));
-    assertEquals(5, states.size());
-    assertEquals(states.get(0).getVertex(), A);
-    assertEquals(states.get(1).getVertex(), B);
-    assertEquals(states.get(2).getVertex(), C);
-    assertEquals(states.get(3).getVertex(), D);
-    assertEquals(states.get(4).getVertex(), F);
+      .getSearchTree()
+      .edgesTo(F);
+    assertEquals(4, edges.size());
+    assertEquals(edges.get(0).getFromVertex(), A);
+    assertEquals(edges.get(1).getFromVertex(), B);
+    assertEquals(edges.get(2).getFromVertex(), C);
+    assertEquals(edges.get(3).getFromVertex(), D);
+    assertEquals(edges.get(3).getToVertex(), F);
   }
 
   @Test
@@ -431,26 +427,26 @@ public class TurnRestrictionModuleTest {
         .withRequest(request)
         .withFrom(A)
         .withTo(B)
-        .getShortestPathTree()
-        .getState(B)
+        .getSearchTree()
+        .arrivalAt(B)
     );
     assertNull(
       StreetSearchBuilder.of()
         .withRequest(request)
         .withFrom(A)
         .withTo(C)
-        .getShortestPathTree()
-        .getState(C)
+        .getSearchTree()
+        .arrivalAt(C)
     );
-    State state = StreetSearchBuilder.of()
+    var edges = StreetSearchBuilder.of()
       .withRequest(request)
       .withFrom(A)
       .withTo(E)
-      .getShortestPathTree()
-      .getState(E);
-    assertNotNull(state);
+      .getSearchTree()
+      .edgesTo(E);
+    assertFalse(edges.isEmpty());
 
-    for (Edge edge : state.listBackEdges()) {
+    for (Edge edge : edges) {
       assertEquals(StreetTraversalPermission.CAR, ((StreetEdge) edge).getPermission());
     }
   }

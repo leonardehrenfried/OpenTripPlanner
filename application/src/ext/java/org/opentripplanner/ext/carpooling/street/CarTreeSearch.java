@@ -26,18 +26,18 @@ public final class CarTreeSearch {
     Duration searchLimit,
     @Nullable StreetSkipEdgeStrategy alsoSkip
   ) {
-    var streetSearchRequest = reverse
-      ? StreetSearchRequest.of().withMode(StreetMode.CAR).withArriveBy(true).build()
-      : StreetSearchRequest.of().withMode(StreetMode.CAR).build();
-    var skipEdgeStrategy = StreetSkipEdgeStrategy.maxDuration(searchLimit);
-    if (alsoSkip != null) {
-      skipEdgeStrategy = skipEdgeStrategy.or(alsoSkip);
-    }
+    var streetSearchRequest = StreetSearchRequest.of()
+      .withMode(StreetMode.CAR)
+      .withArriveBy(reverse)
+      .withMaxDuration(searchLimit)
+      .build();
     var builder = StreetSearchBuilder.of()
       .withPreStartHook(OTPRequestTimeoutException::checkForTimeout)
-      .withSkipEdgeStrategy(skipEdgeStrategy)
       .withDominanceFunction(new DominanceFunctions.EarliestArrival())
       .withRequest(streetSearchRequest);
+    if (alsoSkip != null) {
+      builder.withSkipEdgeStrategy(alsoSkip);
+    }
 
     if (reverse) {
       return builder.withTo(root).getSearchTree();

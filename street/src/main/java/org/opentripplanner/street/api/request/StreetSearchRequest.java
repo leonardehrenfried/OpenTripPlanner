@@ -13,6 +13,7 @@ import org.locationtech.jts.geom.Envelope;
 import org.opentripplanner.astar.spi.AStarRequest;
 import org.opentripplanner.service.vehiclerental.model.GeofencingZone;
 import org.opentripplanner.street.model.StreetMode;
+import org.opentripplanner.street.model.edge.Edge;
 import org.opentripplanner.street.model.edge.ExtensionRequestContext;
 import org.opentripplanner.street.model.vertex.Vertex;
 import org.opentripplanner.street.search.TraverseMode;
@@ -50,6 +51,17 @@ public class StreetSearchRequest implements AStarRequest {
   private final List<ExtensionRequestContext> extensionRequestContexts;
   private final Duration timeout;
 
+  @Nullable
+  private final Duration maxDuration;
+
+  @Nullable
+  private final Duration terminationDuration;
+
+  @Nullable
+  private final Set<Edge> traversableEdges;
+
+  private final double maxTraversalDistanceMeters;
+
   /**
    * Geofencing zones containing the destination, precomputed for arriveBy searches. Used to
    * initialize zone state on initial renting states so restrictions are enforced during the
@@ -82,6 +94,10 @@ public class StreetSearchRequest implements AStarRequest {
     this.intersectionTraversalCalculator = IntersectionTraversalCalculator.DEFAULT;
     this.extensionRequestContexts = List.of();
     this.timeout = Duration.ofSeconds(5);
+    this.maxDuration = null;
+    this.terminationDuration = null;
+    this.traversableEdges = null;
+    this.maxTraversalDistanceMeters = Double.POSITIVE_INFINITY;
     this.arriveByDestinationZones = Set.of();
   }
 
@@ -104,6 +120,11 @@ public class StreetSearchRequest implements AStarRequest {
     this.intersectionTraversalCalculator = requireNonNull(builder.intersectionTraversalCalculator);
     this.extensionRequestContexts = List.copyOf(requireNonNull(builder.extensionRequestContexts));
     this.timeout = requireNonNull(builder.timeout);
+    this.maxDuration = builder.maxDuration;
+    this.terminationDuration = builder.terminationDuration;
+    this.traversableEdges =
+      builder.traversableEdges == null ? null : Set.copyOf(builder.traversableEdges);
+    this.maxTraversalDistanceMeters = builder.maxTraversalDistanceMeters;
     if (!arriveBy && !builder.arriveByDestinationZones.isEmpty()) {
       throw new IllegalArgumentException(
         "Unexpected non-empty arriveByDestinationZones when arriveBy is false"
@@ -189,6 +210,42 @@ public class StreetSearchRequest implements AStarRequest {
 
   public List<ExtensionRequestContext> listExtensionRequestContexts() {
     return extensionRequestContexts;
+  }
+
+  /// The extension request context of the given type, if the request has one.
+  public <T extends ExtensionRequestContext> Optional<T> extensionRequestContext(Class<T> ofType) {
+    return extensionRequestContexts
+      .stream()
+      .filter(it -> ofType.isAssignableFrom(it.getClass()))
+      .map(ofType::cast)
+      .findFirst();
+  }
+
+  /// The search doesn't continue from a vertex it has reached after this duration, or null if the
+  /// duration of the search isn't limited this way.
+  @Nullable
+  public Duration maxDuration() {
+    return maxDuration;
+  }
+
+  /// The search stops completely once it reaches a vertex after this duration, see
+  /// [org.opentripplanner.street.api.search.StreetSearchTree#isTerminated()]. Null if the search
+  /// isn't stopped this way.
+  @Nullable
+  public Duration terminationDuration() {
+    return terminationDuration;
+  }
+
+  /// The search doesn't continue from a vertex it has reached after traversing this distance.
+  /// Infinite if the distance isn't limited.
+  public double maxTraversalDistanceMeters() {
+    return maxTraversalDistanceMeters;
+  }
+
+  /// The only edges the search traverses, or null if it may traverse all edges.
+  @Nullable
+  public Set<Edge> traversableEdges() {
+    return traversableEdges;
   }
 
   public StreetSearchRequestBuilder copyOfReversed(Instant time) {

@@ -9,6 +9,7 @@ import org.jspecify.annotations.Nullable;
 import org.locationtech.jts.geom.Envelope;
 import org.opentripplanner.service.vehiclerental.model.GeofencingZone;
 import org.opentripplanner.street.model.StreetMode;
+import org.opentripplanner.street.model.edge.Edge;
 import org.opentripplanner.street.model.edge.ExtensionRequestContext;
 import org.opentripplanner.street.search.intersection_model.IntersectionTraversalCalculator;
 
@@ -37,6 +38,17 @@ public class StreetSearchRequestBuilder {
   Duration timeout;
   Set<GeofencingZone> arriveByDestinationZones;
 
+  @Nullable
+  Duration maxDuration;
+
+  @Nullable
+  Duration terminationDuration;
+
+  @Nullable
+  Set<Edge> traversableEdges;
+
+  double maxTraversalDistanceMeters;
+
   StreetSearchRequestBuilder(StreetSearchRequest original) {
     this.startTime = original.startTime();
     this.mode = original.mode();
@@ -57,6 +69,40 @@ public class StreetSearchRequestBuilder {
     this.extensionRequestContexts = original.listExtensionRequestContexts();
     this.timeout = original.timeout();
     this.arriveByDestinationZones = original.arriveByDestinationZones();
+    this.maxDuration = original.maxDuration();
+    this.terminationDuration = original.terminationDuration();
+    this.traversableEdges = original.traversableEdges();
+    this.maxTraversalDistanceMeters = original.maxTraversalDistanceMeters();
+  }
+
+  /// The search doesn't continue from a vertex it has reached after `maxDuration`. Use this to
+  /// bound searches without a destination, or with a destination which may be unreachable.
+  public StreetSearchRequestBuilder withMaxDuration(@Nullable Duration maxDuration) {
+    this.maxDuration = maxDuration;
+    return this;
+  }
+
+  /// The search stops completely once it reaches a vertex after `terminationDuration`. Unlike
+  /// [#withMaxDuration(Duration)] the search tree then reports that it was terminated, which tells
+  /// that something can be reached that far away.
+  public StreetSearchRequestBuilder withTerminationDuration(
+    @Nullable Duration terminationDuration
+  ) {
+    this.terminationDuration = terminationDuration;
+    return this;
+  }
+
+  /// The search doesn't continue from a vertex it has reached after traversing
+  /// `maxTraversalDistanceMeters`, like when searching for the places within a radius.
+  public StreetSearchRequestBuilder withMaxTraversalDistance(double maxTraversalDistanceMeters) {
+    this.maxTraversalDistanceMeters = maxTraversalDistanceMeters;
+    return this;
+  }
+
+  /// The search only traverses the given edges, or all edges if null.
+  public StreetSearchRequestBuilder withTraversableEdges(@Nullable Set<Edge> traversableEdges) {
+    this.traversableEdges = traversableEdges;
+    return this;
   }
 
   public StreetSearchRequestBuilder withStartTime(Instant startTime) {

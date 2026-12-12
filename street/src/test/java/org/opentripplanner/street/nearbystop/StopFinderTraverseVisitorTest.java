@@ -4,14 +4,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import org.opentripplanner.core.model.id.FeedScopedId;
 import org.opentripplanner.street.api.nearbystop.NearbyStop;
 import org.opentripplanner.street.search.state.TestStateBuilder;
-import org.opentripplanner.transit.model._data.TransitRepositoryForTest;
-import org.opentripplanner.transit.model.site.RegularStop;
 
 class StopFinderTraverseVisitorTest {
 
-  static final RegularStop STOP = TransitRepositoryForTest.of().stop("a-stop", 1, 1).build();
+  static final FeedScopedId STOP = new FeedScopedId("F", "a-stop");
 
   @Test
   void deduplicateStops() {
@@ -22,7 +21,7 @@ class StopFinderTraverseVisitorTest {
 
     visitor.visitVertex(state1);
 
-    var expected = List.of(summary(NearbyStop.nearbyStopForState(state1, STOP.getId())));
+    var expected = List.of(summary(NearbyStop.nearbyStopForState(state1, STOP)));
 
     assertEquals(expected, summaries(visitor.stopsFound()));
 

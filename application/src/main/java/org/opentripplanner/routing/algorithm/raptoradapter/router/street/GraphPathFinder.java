@@ -13,7 +13,6 @@ import org.opentripplanner.routing.linking.LinkingContext;
 import org.opentripplanner.service.vehiclerental.GeofencingZoneService;
 import org.opentripplanner.service.vehiclerental.model.GeofencingZone;
 import org.opentripplanner.street.api.path.StreetPath;
-import org.opentripplanner.street.api.search.StreetSkipEdgeStrategy;
 import org.opentripplanner.street.model.edge.ExtensionRequestContext;
 import org.opentripplanner.street.model.vertex.Vertex;
 import org.opentripplanner.street.search.EuclideanRemainingWeightHeuristic;
@@ -80,14 +79,13 @@ class GraphPathFinder {
       }
     }
 
+    requestBuilder.withMaxDuration(
+      preferences.maxDirectDuration().valueOf(request.journey().direct().mode())
+    );
+
     StreetSearchBuilder streetSearch = StreetSearchBuilder.of()
       .withPreStartHook(OTPRequestTimeoutException::checkForTimeout)
       .withHeuristic(new EuclideanRemainingWeightHeuristic(streetLimitationParametersService))
-      .withSkipEdgeStrategy(
-        StreetSkipEdgeStrategy.maxDuration(
-          preferences.maxDirectDuration().valueOf(request.journey().direct().mode())
-        )
-      )
       // FORCING the dominance function to weight only
       .withDominanceFunction(new DominanceFunctions.MinimumWeight())
       .withRequest(requestBuilder.build())

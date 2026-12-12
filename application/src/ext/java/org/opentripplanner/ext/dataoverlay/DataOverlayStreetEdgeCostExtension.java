@@ -10,9 +10,9 @@ import net.objecthunter.exp4j.tokenizer.UnknownFunctionOrVariableException;
 import org.opentripplanner.ext.dataoverlay.configuration.TimeUnit;
 import org.opentripplanner.ext.dataoverlay.routing.DataOverlayContext;
 import org.opentripplanner.ext.dataoverlay.routing.Parameter;
+import org.opentripplanner.street.api.request.StreetSearchRequest;
 import org.opentripplanner.street.model.edge.StreetEdgeCostExtension;
 import org.opentripplanner.street.search.TraverseMode;
-import org.opentripplanner.street.search.state.State;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -49,9 +49,13 @@ class DataOverlayStreetEdgeCostExtension implements StreetEdgeCostExtension, Ser
   }
 
   @Override
-  public double calculateExtraCost(State state, int edgeLength, TraverseMode traverseMode) {
+  public double calculateExtraCost(
+    StreetSearchRequest request,
+    int edgeLength,
+    TraverseMode traverseMode
+  ) {
     if (traverseMode.isWalking() || traverseMode.isCyclingIsh()) {
-      return (calculateDataOverlayPenalties(state) * edgeLength) / 1000;
+      return (calculateDataOverlayPenalties(request) * edgeLength) / 1000;
     }
     return 0d;
   }
@@ -61,13 +65,13 @@ class DataOverlayStreetEdgeCostExtension implements StreetEdgeCostExtension, Ser
    *
    * @return total penalty
    */
-  private double calculateDataOverlayPenalties(State s) {
+  private double calculateDataOverlayPenalties(StreetSearchRequest request) {
     if (variableValues == null) {
       return 0d;
     }
     double totalPenalty = 0d;
-    Instant requestInstant = s.getRequest().startTime();
-    var optCtx = s.getExtensionRequestContext(DataOverlayContext.class);
+    Instant requestInstant = request.startTime();
+    var optCtx = request.extensionRequestContext(DataOverlayContext.class);
     if (optCtx.isEmpty()) {
       return 0d;
     }

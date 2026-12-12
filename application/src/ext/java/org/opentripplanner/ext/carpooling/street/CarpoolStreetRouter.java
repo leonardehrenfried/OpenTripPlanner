@@ -4,7 +4,6 @@ import java.time.Duration;
 import org.opentripplanner.framework.application.OTPRequestTimeoutException;
 import org.opentripplanner.street.api.path.StreetPath;
 import org.opentripplanner.street.api.request.StreetSearchRequest;
-import org.opentripplanner.street.api.search.StreetSkipEdgeStrategy;
 import org.opentripplanner.street.model.StreetMode;
 import org.opentripplanner.street.model.vertex.Vertex;
 import org.opentripplanner.street.search.EuclideanRemainingWeightHeuristic;
@@ -46,15 +45,14 @@ public class CarpoolStreetRouter implements CarpoolRouter {
 
   /** The best path, or {@code null} if none reaches the destination within the bound. */
   private StreetPath carpoolRouting(Vertex fromVertex, Vertex toVertex) {
-    var request = StreetSearchRequest.of().withMode(StreetMode.CAR).build();
+    var request = StreetSearchRequest.of()
+      .withMode(StreetMode.CAR)
+      .withMaxDuration(maxTripDuration)
+      .build();
     var streetSearch = StreetSearchBuilder.of()
       .withPreStartHook(OTPRequestTimeoutException::checkForTimeout)
       .withHeuristic(new EuclideanRemainingWeightHeuristic(streetLimitationParametersService))
-      .withSkipEdgeStrategy(
-        TraversalScope.withOwnLinkingOf(fromVertex, toVertex).or(
-          StreetSkipEdgeStrategy.maxDuration(maxTripDuration)
-        )
-      )
+      .withSkipEdgeStrategy(TraversalScope.withOwnLinkingOf(fromVertex, toVertex))
       .withDominanceFunction(new DominanceFunctions.MinimumWeight())
       .withRequest(request)
       .withFrom(fromVertex)

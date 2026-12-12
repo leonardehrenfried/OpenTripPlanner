@@ -27,7 +27,6 @@ import org.opentripplanner.service.shape.ShapeService;
 import org.opentripplanner.street.api.path.SerializableStreetPath;
 import org.opentripplanner.street.api.path.StreetPath;
 import org.opentripplanner.street.api.request.StreetSearchRequest;
-import org.opentripplanner.street.api.search.StreetSkipEdgeStrategy;
 import org.opentripplanner.street.graph.Graph;
 import org.opentripplanner.street.linking.TemporaryVerticesContainer;
 import org.opentripplanner.street.model.StreetMode;
@@ -349,12 +348,12 @@ public class RefetchItineraryService {
       .withMode(streetMode)
       .withStartTime(time)
       .withArriveBy(arriveBy)
+      .withMaxDuration(maxDuration)
       .build();
 
     return StreetSearchBuilder.of()
       .withPreStartHook(OTPRequestTimeoutException::checkForTimeout)
       .withHeuristic(new EuclideanRemainingWeightHeuristic(streetLimitationParametersService))
-      .withSkipEdgeStrategy(StreetSkipEdgeStrategy.maxDuration(maxDuration))
       .withDominanceFunction(new DominanceFunctions.MinimumWeight())
       .withRequest(streetSearchRequest)
       .withFrom(fromVertices)

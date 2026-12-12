@@ -25,8 +25,8 @@ import org.opentripplanner.street.model.edge.StreetEdge;
 import org.opentripplanner.street.model.vertex.StreetVertex;
 import org.opentripplanner.street.model.vertex.Vertex;
 import org.opentripplanner.street.model.vertex.VertexLabel;
+import org.opentripplanner.street.search.NeighbourTraversal;
 import org.opentripplanner.street.search.TraverseMode;
-import org.opentripplanner.street.search.state.State;
 import org.opentripplanner.transit.service.TransitRepository;
 import org.opentripplanner.utils.collection.StreamUtils;
 import org.opentripplanner.utils.time.DurationUtils;
@@ -288,7 +288,7 @@ public class IslandPruningModule implements GraphBuilderModule {
         continue;
       }
       Vertex gv = vertexIndex.vertex(from);
-      State s0 = null;
+      NeighbourTraversal neighbours = null;
       for (Edge e : gv.getOutgoing()) {
         if (e instanceof StreetEdge se) {
           if (!canTraverse(se, traverseMode)) {
@@ -301,16 +301,12 @@ public class IslandPruningModule implements GraphBuilderModule {
         } else {
           // Fall back to a real traversal for edge types (eg. escalators, pathways, vehicle
           // rental/parking edges) that don't behave like a plain permission-gated street edge.
-          if (s0 == null) {
-            s0 = new State(gv, request);
+          if (neighbours == null) {
+            neighbours = new NeighbourTraversal(gv, request);
           }
-          State[] states = e.traverse(s0);
-          if (State.isEmpty(states)) {
-            continue;
-          }
-          for (State state : states) {
+          for (Vertex to : neighbours.traverse(e)) {
             thruEdges.add(from);
-            thruEdges.add(vertexIndex.idOf(state.getVertex()));
+            thruEdges.add(vertexIndex.idOf(to));
           }
         }
       }
@@ -321,7 +317,7 @@ public class IslandPruningModule implements GraphBuilderModule {
    * Cheap connectivity-only equivalent of {@link StreetEdge#traverse}, for the plain WALK/
    * BICYCLE/CAR travel modes this module cares about: a permission (incl. barrier vertex) check,
    * with the same "walk the bike if it can't be ridden" fallback {@link StreetEdge#traverse}
-   * applies. This avoids allocating a {@link State}/{@code StateEditor} and computing speed/cost,
+   * applies. This avoids allocating a search state and computing speed/cost,
    * none of which this module reads - it only needs to know whether the edge can be used at all.
    */
   private static boolean canTraverse(StreetEdge edge, TraverseMode traverseMode) {
