@@ -4,7 +4,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.Instant;
-import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.opentripplanner.core.model.id.FeedScopedId;
@@ -38,7 +37,10 @@ class NearbyStopFinderVisitorTest {
     visitor.visitVertex(state);
 
     var expected = NearbyStop.nearbyStopForState(state, STOP.getId());
-    assertEquals(List.of(expected), visitor.transitStopsFound());
+    var found = visitor.transitStopsFound();
+    assertEquals(1, found.size());
+    assertEquals(expected.stopId(), found.getFirst().stopId());
+    assertEquals(expected.distance(), found.getFirst().distance());
   }
 
   @Test

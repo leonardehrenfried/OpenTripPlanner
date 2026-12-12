@@ -1,6 +1,8 @@
 package org.opentripplanner.street.path;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -47,7 +49,7 @@ class DefaultStreetPathTest {
     var state = startState()
       .testEdge(b -> b.withWeight(1e12))
       .build();
-    var path = new DefaultStreetPath(state);
+    var path = StreetPathForTest.path(state);
 
     assertEquals(Integer.MAX_VALUE, path.generalizedCost().toCentiSeconds());
   }
@@ -108,5 +110,14 @@ class DefaultStreetPathTest {
       .withMode(StreetMode.WALK)
       .build();
     return TestStateBuilder.of(request);
+  }
+
+  @Test
+  void arrivesWithRentedVehicleFromStation() {
+    var walking = TestStateBuilder.ofWalking().streetEdge().build();
+    assertFalse(StreetPathForTest.path(walking).arrivesWithRentedVehicleFromStation());
+
+    var renting = TestStateBuilder.ofCarRental().streetEdge().pickUpCarFromStation().build();
+    assertTrue(StreetPathForTest.path(renting).arrivesWithRentedVehicleFromStation());
   }
 }

@@ -7,7 +7,7 @@ import org.opentripplanner.street.api.path.StreetPath;
 import org.opentripplanner.street.api.search.StreetSearchTree;
 import org.opentripplanner.street.model.edge.Edge;
 import org.opentripplanner.street.model.vertex.Vertex;
-import org.opentripplanner.street.path.DefaultStreetPath;
+import org.opentripplanner.street.path.DefaultVertexArrival;
 import org.opentripplanner.street.search.state.State;
 
 /// A [StreetSearchTree] backed by the shortest-path tree of the A* search, see
@@ -36,6 +36,6 @@ final class DefaultStreetSearchTree implements StreetSearchTree {
   @Nullable
   public StreetPath pathAt(Vertex vertex) {
     var state = tree.getState(vertex);
-    return state == null ? null : new DefaultStreetPath(state);
+    return state == null ? null : DefaultVertexArrival.of(state).toPath();
   }
 }

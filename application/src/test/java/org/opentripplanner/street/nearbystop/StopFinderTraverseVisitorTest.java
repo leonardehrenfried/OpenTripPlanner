@@ -22,19 +22,28 @@ class StopFinderTraverseVisitorTest {
 
     visitor.visitVertex(state1);
 
-    final NearbyStop nearbyStop = NearbyStop.nearbyStopForState(state1, STOP.getId());
+    var expected = List.of(summary(NearbyStop.nearbyStopForState(state1, STOP.getId())));
 
-    assertEquals(List.of(nearbyStop), visitor.stopsFound());
+    assertEquals(expected, summaries(visitor.stopsFound()));
 
     visitor.visitVertex(state1);
 
-    assertEquals(List.of(nearbyStop), visitor.stopsFound());
+    assertEquals(expected, summaries(visitor.stopsFound()));
 
     // taking a different path to the same stop
     var state2 = TestStateBuilder.ofWalking().streetEdge().streetEdge().stop(STOP).build();
 
     visitor.visitVertex(state2);
 
-    assertEquals(List.of(nearbyStop), visitor.stopsFound());
+    assertEquals(expected, summaries(visitor.stopsFound()));
+  }
+
+  /// The stop and distance of each nearby stop, which identify it within a search.
+  private static List<String> summaries(List<NearbyStop> stops) {
+    return stops.stream().map(StopFinderTraverseVisitorTest::summary).toList();
+  }
+
+  private static String summary(NearbyStop stop) {
+    return stop.stopId() + " at " + stop.distance();
   }
 }

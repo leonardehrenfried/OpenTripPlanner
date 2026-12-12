@@ -15,14 +15,12 @@ import org.opentripplanner.street.api.request.StreetSearchRequest;
 import org.opentripplanner.street.api.search.StreetSkipEdgeStrategy;
 import org.opentripplanner.street.api.search.StreetTerminationStrategy;
 import org.opentripplanner.street.api.search.VertexArrivalView;
-import org.opentripplanner.street.linking.TemporaryVerticesContainer;
 import org.opentripplanner.street.model.StreetMode;
 import org.opentripplanner.street.model.edge.ExtensionRequestContext;
 import org.opentripplanner.street.model.vertex.TemporaryStreetLocation;
 import org.opentripplanner.street.model.vertex.TransitStopVertex;
 import org.opentripplanner.street.model.vertex.Vertex;
 import org.opentripplanner.street.search.StreetSearchBuilder;
-import org.opentripplanner.street.search.state.State;
 import org.opentripplanner.street.search.strategy.DominanceFunctions;
 
 public class StreetNearbyStopFinder implements NearbyStopFinder {

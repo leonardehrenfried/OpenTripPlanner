@@ -1,8 +1,13 @@
 package org.opentripplanner.street.api.path;
 
 import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
+import org.locationtech.jts.geom.LineString;
 import org.opentripplanner.core.model.basic.Cost;
+import org.opentripplanner.street.geometry.GeometryUtils;
+import org.opentripplanner.street.model.vertex.Vertex;
+import org.opentripplanner.street.search.TraverseMode;
 import org.opentripplanner.street.service.streetdetails.StreetDetailsService;
 
 /// A [StreetPath] for tests which consists of the given legs. Its cost and duration are derived
@@ -47,5 +52,58 @@ public class TestStreetPath implements StreetPath {
     StreetDetailsService streetDetailsService
   ) {
     return legs;
+  }
+
+  /// The vertex where the first leg starts. A path without legs has none.
+  @Override
+  public Vertex fromVertex() {
+    return legs.getFirst().from().vertex();
+  }
+
+  /// The vertex where the last leg ends. A path without legs has none.
+  @Override
+  public Vertex toVertex() {
+    return legs.getLast().to().vertex();
+  }
+
+  @Override
+  public boolean isEmpty() {
+    return legs.isEmpty();
+  }
+
+  @Override
+  public LineString geometry() {
+    return GeometryUtils.concatenateLineStrings(legs.stream().map(StreetLeg::geometry).toList());
+  }
+
+  @Override
+  public Instant startTime() {
+    return legs.isEmpty() ? Instant.EPOCH : legs.getFirst().startTime();
+  }
+
+  @Override
+  public Instant endTime() {
+    return legs.isEmpty() ? Instant.EPOCH : legs.getLast().endTime();
+  }
+
+  @Override
+  public double traversalDistance() {
+    return legs.stream().mapToDouble(StreetLeg::distanceMeters).sum();
+  }
+
+  @Override
+  public boolean containsModeCar() {
+    return legs.stream().anyMatch(leg -> leg.computeMode() == TraverseMode.CAR);
+  }
+
+  @Override
+  public boolean containsOnlyWalkMode() {
+    return legs.stream().allMatch(leg -> leg.computeMode() == TraverseMode.WALK);
+  }
+
+  /// A test path is made of legs, not edges, so it can't be serialized.
+  @Override
+  public SerializableStreetPath toSerializable() {
+    throw new UnsupportedOperationException("A test path has no edges");
   }
 }
