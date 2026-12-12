@@ -21,11 +21,14 @@ import org.opentripplanner.framework.application.OTPRequestTimeoutException;
 import org.opentripplanner.routing.algorithm.GraphRoutingTest;
 import org.opentripplanner.routing.linking.VertexLinkerTestFactory;
 import org.opentripplanner.routing.linking.internal.VertexCreationService;
-import org.opentripplanner.street.api.path.TestStreetPathHelper;
+import org.opentripplanner.street.api.path.StreetLeg;
+import org.opentripplanner.street.api.path.StreetPath;
 import org.opentripplanner.street.geometry.WgsCoordinate;
 import org.opentripplanner.street.linking.TemporaryVerticesContainer;
 import org.opentripplanner.street.model.vertex.IntersectionVertex;
 import org.opentripplanner.street.model.vertex.Vertex;
+import org.opentripplanner.street.service.streetdetails.internal.DefaultStreetDetailsRepository;
+import org.opentripplanner.street.service.streetdetails.internal.DefaultStreetDetailsService;
 
 class CarpoolTreeStreetRouterTest extends GraphRoutingTest {
 
@@ -273,8 +276,11 @@ class CarpoolTreeStreetRouterTest extends GraphRoutingTest {
 
     assertNotNull(segment);
     var path = segment.path();
-    assertFalse(TestStreetPathHelper.states(path).isEmpty(), "Path states should not be empty");
-    assertTrue(TestStreetPathHelper.states(path).size() > 1, "Path should have at least one edge");
+    var legs = legs(path);
+    assertFalse(legs.isEmpty(), "Path should have at least one leg");
+    assertEquals(vertexA, legs.getFirst().from().vertex());
+    assertEquals(vertexC, legs.getLast().to().vertex());
+    assertTrue(legs.getFirst().distanceMeters() > 0, "Path should have at least one edge");
   }
 
   @Test
@@ -370,5 +376,12 @@ class CarpoolTreeStreetRouterTest extends GraphRoutingTest {
         vertexD.getCoordinate()
       )
       .inOrder();
+  }
+
+  private static List<StreetLeg> legs(StreetPath path) {
+    return path.computeLegs(
+      0,
+      new DefaultStreetDetailsService(new DefaultStreetDetailsRepository())
+    );
   }
 }

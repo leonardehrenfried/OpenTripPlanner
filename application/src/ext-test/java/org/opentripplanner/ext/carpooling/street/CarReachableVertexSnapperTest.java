@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.opentripplanner.street.model.edge.TemporaryFreeEdge.createTemporaryFreeEdge;
 
 import java.time.Duration;
+import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -16,13 +17,16 @@ import org.opentripplanner.framework.application.OTPRequestTimeoutException;
 import org.opentripplanner.routing.algorithm.GraphRoutingTest;
 import org.opentripplanner.routing.linking.VertexLinkerTestFactory;
 import org.opentripplanner.routing.linking.internal.VertexCreationService;
-import org.opentripplanner.street.api.path.TestStreetPathHelper;
+import org.opentripplanner.street.api.path.StreetLeg;
+import org.opentripplanner.street.api.path.StreetPath;
 import org.opentripplanner.street.api.request.StreetSearchRequest;
 import org.opentripplanner.street.geometry.WgsCoordinate;
 import org.opentripplanner.street.linking.TemporaryVerticesContainer;
 import org.opentripplanner.street.model.StreetTraversalPermission;
 import org.opentripplanner.street.model.vertex.IntersectionVertex;
 import org.opentripplanner.street.model.vertex.TemporaryVertex;
+import org.opentripplanner.street.service.streetdetails.internal.DefaultStreetDetailsRepository;
+import org.opentripplanner.street.service.streetdetails.internal.DefaultStreetDetailsService;
 
 class CarReachableVertexSnapperTest extends GraphRoutingTest {
 
@@ -132,8 +136,9 @@ class CarReachableVertexSnapperTest extends GraphRoutingTest {
     assertEquals(C, result.vertex());
     assertNotNull(result.walkPath());
     // Walk path must be chronological: starts at C (the car-reachable vertex) and ends at A.
-    assertEquals(C, TestStreetPathHelper.states(result.walkPath()).getFirst().getVertex());
-    assertEquals(A, TestStreetPathHelper.states(result.walkPath()).getLast().getVertex());
+    var legs = legs(result.walkPath());
+    assertEquals(C, legs.getFirst().from().vertex());
+    assertEquals(A, legs.getLast().to().vertex());
     assertTrue(result.walkPath().duration().isPositive());
   }
 
@@ -650,5 +655,12 @@ class CarReachableVertexSnapperTest extends GraphRoutingTest {
         "The permanent snap must walk on to the nearer edge endpoint"
       );
     }
+  }
+
+  private static List<StreetLeg> legs(StreetPath path) {
+    return path.computeLegs(
+      0,
+      new DefaultStreetDetailsService(new DefaultStreetDetailsRepository())
+    );
   }
 }
