@@ -16,14 +16,14 @@ class StreetSkipEdgeStrategyTest {
   void maxDuration() {
     var strategy = StreetSkipEdgeStrategy.maxDuration(Duration.ofMinutes(10));
 
-    assertFalse(strategy.shouldSkip(new TestSearchLabel(0), null));
-    assertFalse(strategy.shouldSkip(new TestSearchLabel(600), null));
-    assertTrue(strategy.shouldSkip(new TestSearchLabel(601), null));
+    assertFalse(strategy.shouldSkip(new TestVertexArrivalView(0), null));
+    assertFalse(strategy.shouldSkip(new TestVertexArrivalView(600), null));
+    assertTrue(strategy.shouldSkip(new TestVertexArrivalView(601), null));
   }
 
   @Test
   void orSkipsIfEitherSkips() {
-    var label = new TestSearchLabel(0);
+    var label = new TestVertexArrivalView(0);
 
     assertFalse(NEVER.or(NEVER).shouldSkip(label, null));
     assertTrue(NEVER.or(ALWAYS).shouldSkip(label, null));

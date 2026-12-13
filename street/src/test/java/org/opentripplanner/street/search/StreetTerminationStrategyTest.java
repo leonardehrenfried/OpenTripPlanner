@@ -10,15 +10,15 @@ import org.opentripplanner.street.api.search.VertexArrivalView;
 
 class StreetTerminationStrategyTest {
 
-  private static final VertexArrivalView LABEL = new TestSearchLabel(0);
+  private static final VertexArrivalView LABEL = new TestVertexArrivalView(0);
 
   @Test
   void maxDuration() {
     var strategy = StreetTerminationStrategy.maxDuration(Duration.ofMinutes(10));
 
-    assertFalse(strategy.shouldTerminate(new TestSearchLabel(0)));
-    assertFalse(strategy.shouldTerminate(new TestSearchLabel(600)));
-    assertTrue(strategy.shouldTerminate(new TestSearchLabel(601)));
+    assertFalse(strategy.shouldTerminate(new TestVertexArrivalView(0)));
+    assertFalse(strategy.shouldTerminate(new TestVertexArrivalView(600)));
+    assertTrue(strategy.shouldTerminate(new TestVertexArrivalView(601)));
   }
 
   @Test

@@ -157,7 +157,10 @@ public class CarpoolItineraryMapper {
         GeometryUtils.concatenateLineStrings(pathsWithNewPassenger, StreetPath::geometry)
       )
       .withDistanceMeters(
-        pathsWithNewPassenger.stream().mapToDouble(path -> path.traversalDistance()).sum()
+        pathsWithNewPassenger
+          .stream()
+          .mapToDouble(path -> path.traversalDistance())
+          .sum()
       )
       .withGeneralizedCost((int) rideWeight)
       .withPickupBookingInfo(bookingInfo)
