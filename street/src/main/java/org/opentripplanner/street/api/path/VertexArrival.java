@@ -4,7 +4,6 @@ import java.time.Duration;
 import java.time.Instant;
 import org.opentripplanner.core.model.basic.Cost;
 import org.opentripplanner.street.path.DefaultVertexArrival;
-import org.opentripplanner.street.path.StreetPathVertexArrival;
 
 /// The arrival of a street search at a vertex, like at a stop found by an access or egress search.
 /// The name is borrowed from RAPTOR. The A* scientific papers use different terms for this:
@@ -26,17 +25,12 @@ import org.opentripplanner.street.path.StreetPathVertexArrival;
 ///
 /// - [DefaultVertexArrival] wraps the state in which a street search arrived at the vertex.
 ///   Building its path reverses the state chain for arriveBy searches, which is expensive.
-/// - [#of(StreetPath)] adapts a path which is already built, like a path combining a walk and a
-///   ride on a flexible trip. Its [#toPath()] returns the path itself.
+/// - [StreetPath#toVertexArrival()] adapts a path which is already built, like a path combining a
+///   walk and a ride on a flexible trip. Its [#toPath()] returns the path itself.
 public interface VertexArrival {
   /// The arrival of no street search, like at a stop found by a straight-line search. Its path is
   /// [StreetPath#EMPTY].
-  VertexArrival EMPTY = of(StreetPath.EMPTY);
-
-  /// An arrival at the end of a path which is already built, see the class documentation.
-  static VertexArrival of(StreetPath path) {
-    return new StreetPathVertexArrival(path);
-  }
+  VertexArrival EMPTY = StreetPath.EMPTY.toVertexArrival();
 
   /// The generalized cost (weight) of the way to the vertex.
   Cost generalizedCost();

@@ -62,13 +62,6 @@ public class NearbyStop implements Comparable<NearbyStop> {
   }
 
   /**
-   * Create a NearbyStop with a pre-computed street path, like a transfer between stops.
-   */
-  public NearbyStop(FeedScopedId stopId, double distance, VertexArrival arrival) {
-    this(stopId, distance, null, arrival);
-  }
-
-  /**
    * Given a State at a StopVertex, bundle the stop's id together with information about how far
    * away it is and the path leading up to the given State.
    */

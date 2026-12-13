@@ -97,7 +97,7 @@ class FlexAccessTemplate extends AbstractFlexTemplate {
 
   protected StreetPath combinePaths(FlexStreetPath flexPath, @Nullable VertexArrival transferPath) {
     return transferPath == null
-      ? StreetPath.concat(accessEgress.arrival(), VertexArrival.of(flexPath))
-      : StreetPath.concat(accessEgress.arrival(), VertexArrival.of(flexPath), transferPath);
+      ? StreetPath.concat(accessEgress.arrival(), flexPath.toVertexArrival())
+      : StreetPath.concat(accessEgress.arrival(), flexPath.toVertexArrival(), transferPath);
   }
 }

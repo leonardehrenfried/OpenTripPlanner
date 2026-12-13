@@ -8,6 +8,7 @@ import org.opentripplanner.core.model.basic.Cost;
 import org.opentripplanner.street.model.vertex.Vertex;
 import org.opentripplanner.street.path.CompositeStreetPath;
 import org.opentripplanner.street.path.EmptyStreetPath;
+import org.opentripplanner.street.path.StreetPathVertexArrival;
 import org.opentripplanner.street.service.streetdetails.StreetDetailsService;
 
 /// A chronological path within the street network.
@@ -15,8 +16,8 @@ import org.opentripplanner.street.service.streetdetails.StreetDetailsService;
 /// To get the details of the path, split it into [StreetLeg]s using
 /// [#computeLegs(double, StreetDetailsService)].
 ///
-/// Use [VertexArrival#of(StreetPath)] where a path is needed as an arrival, like for a flex access
-/// or egress.
+/// Use [#toVertexArrival()] where a path is needed as an arrival, like for a flex access or
+/// egress.
 public interface StreetPath {
   /// A path which is not the result of a street search, used when there is no street path, like
   /// for a stop found by a straight-line search. It has no edges, no vertices and no cost.
@@ -27,6 +28,12 @@ public interface StreetPath {
   /// one ends.
   static StreetPath concat(VertexArrival... parts) {
     return new CompositeStreetPath(List.of(parts));
+  }
+
+  /// An arrival at the end of this path, like for a flex access or egress. Everything is read from
+  /// the path, and its [VertexArrival#toPath()] returns this path.
+  default VertexArrival toVertexArrival() {
+    return new StreetPathVertexArrival(this);
   }
 
   /// The generalized cost (weight) of traversing the path.
