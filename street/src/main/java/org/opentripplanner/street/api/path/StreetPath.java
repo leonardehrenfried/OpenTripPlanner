@@ -8,7 +8,6 @@ import org.opentripplanner.core.model.basic.Cost;
 import org.opentripplanner.street.model.vertex.Vertex;
 import org.opentripplanner.street.path.CompositeStreetPath;
 import org.opentripplanner.street.path.EmptyStreetPath;
-import org.opentripplanner.street.path.StreetPathVertexArrival;
 import org.opentripplanner.street.service.streetdetails.StreetDetailsService;
 
 /// A chronological path within the street network.
@@ -30,11 +29,9 @@ public interface StreetPath {
     return new CompositeStreetPath(List.of(parts));
   }
 
-  /// An arrival at the end of this path, like for a flex access or egress. Everything is read from
-  /// the path, and its [VertexArrival#toPath()] returns this path.
-  default VertexArrival toVertexArrival() {
-    return new StreetPathVertexArrival(this);
-  }
+  /// An arrival at the end of this path, like for a flex access or egress. Its
+  /// [VertexArrival#toPath()] returns this path.
+  VertexArrival toVertexArrival();
 
   /// The generalized cost (weight) of traversing the path.
   Cost generalizedCost();

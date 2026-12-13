@@ -5,7 +5,7 @@ import org.opentripplanner.street.api.search.VertexArrivalView;
 import org.opentripplanner.street.model.vertex.Vertex;
 
 /// A [VertexArrivalView] with the given elapsed time, for testing strategies.
-record TestSearchLabel(long getElapsedTimeSeconds) implements VertexArrivalView {
+record TestVertexArrivalView(long getElapsedTimeSeconds) implements VertexArrivalView {
   @Override
   public Vertex getVertex() {
     throw new UnsupportedOperationException();

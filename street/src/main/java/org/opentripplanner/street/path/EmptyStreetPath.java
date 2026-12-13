@@ -9,6 +9,7 @@ import org.opentripplanner.street.api.path.ElevationChange;
 import org.opentripplanner.street.api.path.SerializableStreetPath;
 import org.opentripplanner.street.api.path.StreetLeg;
 import org.opentripplanner.street.api.path.StreetPath;
+import org.opentripplanner.street.api.path.VertexArrival;
 import org.opentripplanner.street.geometry.GeometryUtils;
 import org.opentripplanner.street.model.vertex.Vertex;
 import org.opentripplanner.street.service.streetdetails.StreetDetailsService;
@@ -80,6 +81,11 @@ public enum EmptyStreetPath implements StreetPath {
   @Override
   public Vertex toVertex() {
     throw new UnsupportedOperationException(NO_SEARCH_MESSAGE);
+  }
+
+  @Override
+  public VertexArrival toVertexArrival() {
+    return new StreetPathVertexArrival(this);
   }
 
   @Override

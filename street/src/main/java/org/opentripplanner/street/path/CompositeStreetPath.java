@@ -120,6 +120,11 @@ public final class CompositeStreetPath implements StreetPath, Serializable {
   }
 
   @Override
+  public VertexArrival toVertexArrival() {
+    return new StreetPathVertexArrival(this);
+  }
+
+  @Override
   public boolean isEmpty() {
     return paths().stream().allMatch(StreetPath::isEmpty);
   }
