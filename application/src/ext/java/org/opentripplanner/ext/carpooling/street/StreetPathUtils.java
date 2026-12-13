@@ -31,13 +31,6 @@ public final class StreetPathUtils {
   }
 
   /**
-   * Returns the distance of the given path in meters.
-   */
-  public static double distanceMeters(StreetPath path) {
-    return path.traversalDistance();
-  }
-
-  /**
    * The same walk timed and weighted with {@code request}'s preferences: drives the path's edges
    * through the real traversals from its first vertex, no search involved. {@code null} when an
    * edge cannot be traversed under the request, for instance by a wheelchair user.

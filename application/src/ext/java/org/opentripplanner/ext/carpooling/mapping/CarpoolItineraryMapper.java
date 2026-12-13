@@ -13,7 +13,6 @@ import org.opentripplanner.core.model.i18n.NonLocalizedString;
 import org.opentripplanner.ext.carpooling.model.BookingUrlTemplate;
 import org.opentripplanner.ext.carpooling.model.CarpoolLeg;
 import org.opentripplanner.ext.carpooling.routing.InsertionCandidate;
-import org.opentripplanner.ext.carpooling.street.StreetPathUtils;
 import org.opentripplanner.model.GenericLocation;
 import org.opentripplanner.model.plan.Itinerary;
 import org.opentripplanner.model.plan.Leg;
@@ -158,7 +157,7 @@ public class CarpoolItineraryMapper {
         GeometryUtils.concatenateLineStrings(pathsWithNewPassenger, StreetPath::geometry)
       )
       .withDistanceMeters(
-        pathsWithNewPassenger.stream().mapToDouble(StreetPathUtils::distanceMeters).sum()
+        pathsWithNewPassenger.stream().mapToDouble(path -> path.traversalDistance()).sum()
       )
       .withGeneralizedCost((int) rideWeight)
       .withPickupBookingInfo(bookingInfo)
@@ -179,7 +178,7 @@ public class CarpoolItineraryMapper {
       .withFrom(fromPlace)
       .withTo(toPlace)
       .withGeometry(walkPath.geometry())
-      .withDistanceMeters(StreetPathUtils.distanceMeters(walkPath))
+      .withDistanceMeters(walkPath.traversalDistance())
       .withGeneralizedCost(walkPath.generalizedCost().toSeconds())
       .build();
   }
